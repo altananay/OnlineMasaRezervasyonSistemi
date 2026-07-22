@@ -27,8 +27,15 @@ namespace WebUI.Extensions
         {
             string connectionString = configuration.GetConnectionString("SqlServer")
                 ?? throw new InvalidOperationException(
-                    "Connection string 'SqlServer' is not configured. Set it through User Secrets " +
-                    "in development or the ConnectionStrings__SqlServer environment variable.");
+                    "Connection string 'SqlServer' is not configured.\n" +
+                    "In development, set it with:\n" +
+                    "  dotnet user-secrets set \"ConnectionStrings:SqlServer\" " +
+                    "\"Server=localhost,1433;Database=MasaRezervasyon;User Id=sa;Password=<.env password>;" +
+                    "TrustServerCertificate=True;Encrypt=True\" --project WebUI\n" +
+                    "In production, set the ConnectionStrings__SqlServer environment variable.\n" +
+                    "Note: User Secrets are only loaded when ASPNETCORE_ENVIRONMENT=Development. " +
+                    "Run `dotnet run --project WebUI` from the repository root so launchSettings.json " +
+                    "applies, or set the variable yourself.");
 
             services.AddDbContext<ReservationDbContext>(options => options.UseSqlServer(connectionString));
 

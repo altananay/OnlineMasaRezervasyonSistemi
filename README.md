@@ -48,6 +48,14 @@ dotnet user-secrets set "Seed:AdminPassword" "<ilk admin parolasi>" --project We
 
 > `Seed:AdminPassword` ayarlanmazsa uygulama açılır ama admin kullanıcı oluşturulmaz ve log'a uyarı düşer.
 
+Ayarların yerinde olduğunu doğrula:
+
+```bash
+dotnet user-secrets list --project WebUI
+```
+
+> **User Secrets yalnızca `ASPNETCORE_ENVIRONMENT=Development` iken yüklenir.** Ortamı `WebUI/Properties/launchSettings.json` ayarlar, o da ancak `dotnet run` **repo kökünden** çalıştırıldığında devreye girer. Başka bir dizinden veya `--no-launch-profile` ile çalıştırırsan ortam Production olur ve uygulama "Connection string 'SqlServer' is not configured" hatasıyla açılmaz. Bu durumda değerleri ortam değişkeni olarak vermen gerekir (`ConnectionStrings__SqlServer`, `Jwt__SigningKey`).
+
 ### 3. Şemayı oluştur
 
 ```bash
