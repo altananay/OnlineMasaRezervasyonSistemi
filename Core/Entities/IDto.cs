@@ -1,11 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Core.Entities
 {
+    /// <summary>
+    /// Marker interface for read-projection shapes returned by the data access layer.
+    /// </summary>
     public interface IDto
     {
     }

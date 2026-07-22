@@ -1,19 +1,29 @@
-﻿using Core.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
+using Core.Entities;
 
 namespace Core.DataAccess
 {
-    public interface IEntityRepository<T> where T : class, IEntity, new()
+    /// <summary>
+    /// Generic asynchronous CRUD contract shared by every data access layer.
+    /// </summary>
+    public interface IEntityRepository<TEntity> where TEntity : class, IEntity
     {
-        List<T> GetAll(Expression<Func<T, bool>> filter = null);
-        T Get(Expression<Func<T, bool>> filter);
-        void Add(T entity);
-        void Update(T entity);
-        void Delete(T entity);
+        Task<List<TEntity>> GetAllAsync(
+            Expression<Func<TEntity, bool>>? filter = null,
+            CancellationToken cancellationToken = default);
+
+        Task<TEntity?> GetAsync(
+            Expression<Func<TEntity, bool>> filter,
+            CancellationToken cancellationToken = default);
+
+        Task<bool> AnyAsync(
+            Expression<Func<TEntity, bool>> filter,
+            CancellationToken cancellationToken = default);
+
+        Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
+
+        Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default);
+
+        Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default);
     }
 }
