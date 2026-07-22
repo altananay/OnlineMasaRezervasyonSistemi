@@ -1,0 +1,127 @@
+@using System.Globalization
+@{
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    bool isAdmin = User.IsAdmin();
+    string currentCulture = CultureInfo.CurrentUICulture.Name;
+    string returnUrl = ViewContext.HttpContext.Request.Path + ViewContext.HttpContext.Request.QueryString;
+    string initials = string.Concat(User.GetDisplayName()
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(p => char.ToUpperInvariant(p[0])));
+}
+<!DOCTYPE html>
+<html lang="@currentCulture" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · @T("App_Name")</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/vendor/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <nav class="mrs-sidebar" id="sidebar">
+        <a class="mrs-brand" asp-controller="Home" asp-action="Index">
+            <i class="bi bi-calendar2-week-fill"></i>
+            <span>@T("App_Name")</span>
+        </a>
+
+        <div class="mrs-nav">
+            <a asp-controller="Home" asp-action="Index" class="@(controller == "Home" ? "active" : "")">
+                <i class="bi bi-speedometer2"></i>@T("Nav_Dashboard")
+            </a>
+            <a asp-controller="Calendar" asp-action="Index" class="@(controller == "Calendar" ? "active" : "")">
+                <i class="bi bi-calendar3"></i>@T("Nav_Calendar")
+            </a>
+            <a asp-controller="Reservations" asp-action="Index" class="@(controller == "Reservations" ? "active" : "")">
+                <i class="bi bi-journal-check"></i>@T("Nav_Reservations")
+            </a>
+            <a asp-controller="Profile" asp-action="Index" class="@(controller == "Profile" ? "active" : "")">
+                <i class="bi bi-person"></i>@T("Nav_Profile")
+            </a>
+
+            @if (isAdmin)
+            {
+                <div class="mrs-nav-heading">@T("Nav_Administration")</div>
+                <a asp-controller="Tables" asp-action="Index" class="@(controller == "Tables" ? "active" : "")">
+                    <i class="bi bi-grid-3x3-gap"></i>@T("Nav_Tables")
+                </a>
+                <a asp-controller="Offices" asp-action="Index" class="@(controller == "Offices" ? "active" : "")">
+                    <i class="bi bi-building"></i>@T("Nav_Offices")
+                </a>
+                <a asp-controller="Departments" asp-action="Index" class="@(controller == "Departments" ? "active" : "")">
+                    <i class="bi bi-diagram-3"></i>@T("Nav_Departments")
+                </a>
+                <a asp-controller="Users" asp-action="Index" class="@(controller == "Users" ? "active" : "")">
+                    <i class="bi bi-people"></i>@T("Nav_Users")
+                </a>
+            }
+        </div>
+    </nav>
+
+    <div class="mrs-main">
+        <header class="mrs-topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary d-md-none" type="button" data-mrs-toggle="sidebar"
+                        aria-label="@T("Nav_Dashboard")">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="h6 mb-0">@ViewData["Title"]</h1>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <form asp-controller="Culture" asp-action="Set" method="post" class="d-flex align-items-center gap-1">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <label class="visually-hidden" for="culture-select">@T("Nav_Language")</label>
+                    <select id="culture-select" name="culture" class="form-select form-select-sm"
+                            style="width: auto" onchange="this.form.submit()">
+                        <option value="tr-TR" selected="@(currentCulture == "tr-TR")">Türkçe</option>
+                        <option value="en-US" selected="@(currentCulture == "en-US")">English</option>
+                    </select>
+                </form>
+
+                <div class="dropdown">
+                    <button class="btn btn-sm d-flex align-items-center gap-2 text-body" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="mrs-avatar">@(string.IsNullOrEmpty(initials) ? "?" : initials)</span>
+                        <span class="d-none d-sm-inline small">@User.GetDisplayName()</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" asp-controller="Profile" asp-action="Index">
+                                <i class="bi bi-person me-2"></i>@T("Nav_Profile")
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="dropdown-item">
+                                    <i class="bi bi-box-arrow-right me-2"></i>@T("Nav_SignOut")
+                                </button>
+                            </form>
+                        </li>
+                        <li>
+                            <form asp-controller="Account" asp-action="LogoutEverywhere" method="post">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-shield-exclamation me-2"></i>@T("Nav_SignOutEverywhere")
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="mrs-content">
+            <partial name="_Notification" />
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Name" xml:space="preserve"><value>Masa Rezervasyon</value></data>
+  <data name="Nav_Calendar" xml:space="preserve"><value>Takvim</value></data>
+  <data name="Nav_Reservations" xml:space="preserve"><value>Rezervasyonlar</value></data>
+  <data name="Nav_Tables" xml:space="preserve"><value>Masalar</value></data>
+  <data name="Nav_Offices" xml:space="preserve"><value>Ofisler</value></data>
+  <data name="Nav_Departments" xml:space="preserve"><value>Departmanlar</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>Kullanıcılar</value></data>
+  <data name="Nav_Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Nav_Dashboard" xml:space="preserve"><value>Panel</value></data>
+  <data name="Nav_Administration" xml:space="preserve"><value>Yönetim</value></data>
+  <data name="Nav_SignOut" xml:space="preserve"><value>Çıkış yap</value></data>
+  <data name="Nav_SignOutEverywhere" xml:space="preserve"><value>Tüm cihazlardan çık</value></data>
+  <data name="Nav_Language" xml:space="preserve"><value>Dil</value></data>
+  <data name="Common_Create" xml:space="preserve"><value>Ekle</value></data>
+  <data name="Common_Edit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>Pasife al</value></data>
+  <data name="Common_Restore" xml:space="preserve"><value>Geri al</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="Common_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Common_Actions" xml:space="preserve"><value>İşlemler</value></data>
+  <data name="Common_Active" xml:space="preserve"><value>Aktif</value></data>
+  <data name="Common_Inactive" xml:space="preserve"><value>Pasif</value></data>
+  <data name="Common_Status" xml:space="preserve"><value>Durum</value></data>
+  <data name="Common_Empty" xml:space="preserve"><value>Henüz görüntülenecek kayıt yok.</value></data>
+  <data name="Common_ShowInactive" xml:space="preserve"><value>Pasifleri göster</value></data>
+  <data name="Common_ShowActive" xml:space="preserve"><value>Aktiflere dön</value></data>
+  <data name="Common_ConfirmDeactivate" xml:space="preserve"><value>Bu kayıt pasife alınsın mı?</value></data>
+  <data name="Common_Optional" xml:space="preserve"><value>isteğe bağlı</value></data>
+  <data name="Auth_SignIn" xml:space="preserve"><value>Giriş yap</value></data>
+  <data name="Auth_SignInTitle" xml:space="preserve"><value>Hesabınıza giriş yapın</value></data>
+  <data name="Auth_Email" xml:space="preserve"><value>E-posta</value></data>
+  <data name="Auth_Password" xml:space="preserve"><value>Parola</value></data>
+  <data name="Auth_ConfirmPassword" xml:space="preserve"><value>Parola tekrar</value></data>
+  <data name="Auth_Register" xml:space="preserve"><value>Hesap oluştur</value></data>
+  <data name="Auth_RegisterTitle" xml:space="preserve"><value>Hesabınızı oluşturun</value></data>
+  <data name="Auth_NoAccount" xml:space="preserve"><value>Hesabınız yok mu?</value></data>
+  <data name="Auth_HaveAccount" xml:space="preserve"><value>Zaten hesabınız var mı?</value></data>
+  <data name="Auth_FirstName" xml:space="preserve"><value>Ad</value></data>
+  <data name="Auth_LastName" xml:space="preserve"><value>Soyad</value></data>
+  <data name="Auth_Phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="Auth_JobTitle" xml:space="preserve"><value>Görev</value></data>
+  <data name="Auth_Department" xml:space="preserve"><value>Departman</value></data>
+  <data name="Auth_AccessDenied" xml:space="preserve"><value>Erişim reddedildi</value></data>
+  <data name="Auth_AccessDeniedText" xml:space="preserve"><value>Bu sayfayı görüntüleme yetkiniz yok.</value></data>
+  <data name="Calendar_Title" xml:space="preserve"><value>Takvim</value></data>
+  <data name="Calendar_OnlyMine" xml:space="preserve"><value>Sadece benimkiler</value></data>
+  <data name="Calendar_AllOffices" xml:space="preserve"><value>Tüm ofisler</value></data>
+  <data name="Calendar_NewReservation" xml:space="preserve"><value>Yeni rezervasyon</value></data>
+  <data name="Calendar_Owner" xml:space="preserve"><value>Rezerve eden</value></data>
+  <data name="Calendar_Office" xml:space="preserve"><value>Ofis</value></data>
+  <data name="Calendar_Table" xml:space="preserve"><value>Masa</value></data>
+  <data name="Calendar_Description" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="Calendar_Time" xml:space="preserve"><value>Saat</value></data>
+  <data name="Calendar_Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Calendar_Details" xml:space="preserve"><value>Rezervasyon detayı</value></data>
+  <data name="Calendar_Today" xml:space="preserve"><value>Bugün</value></data>
+  <data name="Calendar_Week" xml:space="preserve"><value>Hafta</value></data>
+  <data name="Calendar_Day" xml:space="preserve"><value>Gün</value></data>
+  <data name="Calendar_Month" xml:space="preserve"><value>Ay</value></data>
+  <data name="Reservation_Title" xml:space="preserve"><value>Rezervasyonlar</value></data>
+  <data name="Reservation_New" xml:space="preserve"><value>Yeni rezervasyon</value></data>
+  <data name="Reservation_Mine" xml:space="preserve"><value>Rezervasyonlarım</value></data>
+  <data name="Reservation_Office" xml:space="preserve"><value>Ofis</value></data>
+  <data name="Reservation_Table" xml:space="preserve"><value>Masa</value></data>
+  <data name="Reservation_Start" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="Reservation_End" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="Reservation_Description" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="Reservation_Participants" xml:space="preserve"><value>Katılımcılar</value></data>
+  <data name="Reservation_ParticipantCount" xml:space="preserve"><value>Katılımcı</value></data>
+  <data name="Reservation_CreatedAt" xml:space="preserve"><value>Oluşturulma</value></data>
+  <data name="Reservation_Cancel" xml:space="preserve"><value>Rezervasyonu iptal et</value></data>
+  <data name="Reservation_ConfirmCancel" xml:space="preserve"><value>Bu rezervasyon iptal edilsin mi?</value></data>
+  <data name="Reservation_Empty" xml:space="preserve"><value>Henüz rezervasyonunuz yok.</value></data>
+  <data name="Reservation_ChooseOffice" xml:space="preserve"><value>Önce bir ofis seçin</value></data>
+  <data name="Reservation_ChooseTable" xml:space="preserve"><value>Masa seçin</value></data>
+  <data name="Reservation_CapacityHint" xml:space="preserve"><value>kişilik</value></data>
+  <data name="Table_Title" xml:space="preserve"><value>Masalar</value></data>
+  <data name="Table_Name" xml:space="preserve"><value>Masa adı</value></data>
+  <data name="Table_Code" xml:space="preserve"><value>Masa kodu</value></data>
+  <data name="Table_Capacity" xml:space="preserve"><value>Kapasite</value></data>
+  <data name="Table_Office" xml:space="preserve"><value>Ofis</value></data>
+  <data name="Table_New" xml:space="preserve"><value>Yeni masa</value></data>
+  <data name="Table_Inactive" xml:space="preserve"><value>Pasif masalar</value></data>
+  <data name="Office_Title" xml:space="preserve"><value>Ofisler</value></data>
+  <data name="Office_Name" xml:space="preserve"><value>Ofis adı</value></data>
+  <data name="Office_New" xml:space="preserve"><value>Yeni ofis</value></data>
+  <data name="Office_Inactive" xml:space="preserve"><value>Pasif ofisler</value></data>
+  <data name="Department_Title" xml:space="preserve"><value>Departmanlar</value></data>
+  <data name="Department_Name" xml:space="preserve"><value>Departman adı</value></data>
+  <data name="Department_New" xml:space="preserve"><value>Yeni departman</value></data>
+  <data name="Department_Inactive" xml:space="preserve"><value>Pasif departmanlar</value></data>
+  <data name="User_Title" xml:space="preserve"><value>Kullanıcılar</value></data>
+  <data name="User_FullName" xml:space="preserve"><value>Ad Soyad</value></data>
+  <data name="User_Email" xml:space="preserve"><value>E-posta</value></data>
+  <data name="User_Phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="User_JobTitle" xml:space="preserve"><value>Görev</value></data>
+  <data name="User_Department" xml:space="preserve"><value>Departman</value></data>
+  <data name="User_Role" xml:space="preserve"><value>Rol</value></data>
+  <data name="User_Inactive" xml:space="preserve"><value>Pasif kullanıcılar</value></data>
+  <data name="Profile_Title" xml:space="preserve"><value>Profilim</value></data>
+  <data name="Profile_Edit" xml:space="preserve"><value>Profili düzenle</value></data>
+  <data name="Profile_Info" xml:space="preserve"><value>Profil bilgileri</value></data>
+  <data name="Dashboard_Title" xml:space="preserve"><value>Panel</value></data>
+  <data name="Dashboard_Welcome" xml:space="preserve"><value>Hoş geldiniz, {0}</value></data>
+  <data name="Dashboard_Upcoming" xml:space="preserve"><value>Yaklaşan rezervasyonlarınız</value></data>
+  <data name="Dashboard_Total" xml:space="preserve"><value>Toplam rezervasyon</value></data>
+  <data name="Dashboard_Active" xml:space="preserve"><value>Aktif</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>Bir şeyler ters gitti</value></data>
+  <data name="Error_Text" xml:space="preserve"><value>İstek tamamlanamadı.</value></data>
+  <data name="Error_RequestId" xml:space="preserve"><value>İstek kimliği</value></data>
+  <data name="Error_BackHome" xml:space="preserve"><value>Panele dön</value></data>
+  <data name="Error_NotFound" xml:space="preserve"><value>Aradığınız sayfa bulunamadı.</value></data>
+  <data name="Error_Forbidden" xml:space="preserve"><value>Bu sayfayı görüntüleme yetkiniz yok.</value></data>
+</root>

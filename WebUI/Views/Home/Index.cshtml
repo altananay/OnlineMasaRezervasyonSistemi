@@ -1,0 +1,83 @@
+@model List<ReservationDto>
+@{
+    ViewData["Title"] = T("Dashboard_Title");
+    var upcoming = Model.Where(r => r.EndsAt >= DateTime.Now && r.StatusId != Status.Cancelled)
+                        .OrderBy(r => r.StartsAt)
+                        .Take(5)
+                        .ToList();
+}
+
+<h2 class="h5 mb-3">@T("Dashboard_Welcome", User.GetDisplayName())</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-body-secondary small">@T("Dashboard_Total")</div>
+                <div class="fs-3 fw-semibold">@Model.Count</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-body-secondary small">@T("Dashboard_Active")</div>
+                <div class="fs-3 fw-semibold">@upcoming.Count</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column justify-content-center gap-2">
+                <a class="btn btn-primary" asp-controller="Reservations" asp-action="Create">
+                    <i class="bi bi-plus-lg me-1"></i>@T("Reservation_New")
+                </a>
+                <a class="btn btn-outline-secondary" asp-controller="Calendar" asp-action="Index">
+                    <i class="bi bi-calendar3 me-1"></i>@T("Nav_Calendar")
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">@T("Dashboard_Upcoming")</div>
+    <div class="card-body p-0">
+        @if (upcoming.Count == 0)
+        {
+            <p class="text-body-secondary small m-3 mb-3">@T("Reservation_Empty")</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">@T("Reservation_Office")</th>
+                            <th scope="col">@T("Reservation_Table")</th>
+                            <th scope="col">@T("Reservation_Start")</th>
+                            <th scope="col">@T("Reservation_End")</th>
+                            <th scope="col">@T("Common_Status")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (ReservationDto item in upcoming)
+                        {
+                            <tr>
+                                <td>@item.OfficeName</td>
+                                <td>@item.TableName</td>
+                                <td>@item.StartsAt.ToString("g")</td>
+                                <td>@item.EndsAt.ToString("g")</td>
+                                <td>
+                                    <span class="badge text-bg-@StatusColor(item.StatusId)">
+                                        @StatusName(item.StatusName)
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

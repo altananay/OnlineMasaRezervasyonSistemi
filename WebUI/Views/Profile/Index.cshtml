@@ -1,0 +1,74 @@
+@model UserDto
+@{
+    ViewData["Title"] = T("Profile_Title");
+    var reservations = ViewBag.Reservations as List<ReservationDto> ?? [];
+}
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>@T("Profile_Info")</span>
+                <a asp-action="Edit" class="btn btn-sm btn-outline-secondary">@T("Common_Edit")</a>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-5">@T("User_FullName")</dt>
+                    <dd class="col-7">@Model.FullName</dd>
+                    <dt class="col-5">@T("User_Email")</dt>
+                    <dd class="col-7">@Model.Email</dd>
+                    <dt class="col-5">@T("User_Phone")</dt>
+                    <dd class="col-7">@(Model.PhoneNumber ?? "—")</dd>
+                    <dt class="col-5">@T("User_JobTitle")</dt>
+                    <dd class="col-7">@(Model.JobTitle ?? "—")</dd>
+                    <dt class="col-5">@T("User_Department")</dt>
+                    <dd class="col-7">@Model.DepartmentName</dd>
+                    <dt class="col-5">@T("User_Role")</dt>
+                    <dd class="col-7">@Model.RoleName</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">@T("Reservation_Mine")</div>
+            <div class="card-body p-0">
+                @if (reservations.Count == 0)
+                {
+                    <p class="text-body-secondary small m-3">@T("Reservation_Empty")</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">@T("Reservation_Table")</th>
+                                    <th scope="col">@T("Reservation_Start")</th>
+                                    <th scope="col">@T("Reservation_End")</th>
+                                    <th scope="col">@T("Common_Status")</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (ReservationDto item in reservations)
+                                {
+                                    <tr>
+                                        <td>@item.OfficeName · @item.TableName</td>
+                                        <td>@item.StartsAt.ToString("g")</td>
+                                        <td>@item.EndsAt.ToString("g")</td>
+                                        <td>
+                                            <span class="badge text-bg-@StatusColor(item.StatusId)">
+                                                @StatusName(item.StatusName)
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

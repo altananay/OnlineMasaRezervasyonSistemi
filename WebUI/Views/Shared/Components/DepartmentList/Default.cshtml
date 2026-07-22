@@ -1,0 +1,12 @@
+@model List<Department>
+@{
+    int? selectedId = ViewBag.SelectedId as int?;
+}
+
+<select name="DepartmentId" id="department-select" class="form-select">
+    <option value="">—</option>
+    @foreach (Department department in Model)
+    {
+        <option value="@department.Id" selected="@(selectedId == department.Id)">@department.Name</option>
+    }
+</select>

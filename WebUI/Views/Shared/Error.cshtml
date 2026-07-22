@@ -1,0 +1,27 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = T("Error_Title");
+    Layout = "_AuthLayout";
+
+    string message = Model.StatusCode switch
+    {
+        404 => T("Error_NotFound"),
+        403 => T("Error_Forbidden"),
+        _ => T("Error_Text")
+    };
+}
+
+<div class="text-center">
+    <i class="bi bi-exclamation-triangle fs-1 text-warning"></i>
+    <h2 class="h5 mt-3">@(Model.StatusCode?.ToString() ?? "") @T("Error_Title")</h2>
+    <p class="text-body-secondary">@message</p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-body-secondary">
+            @T("Error_RequestId"): <code>@Model.RequestId</code>
+        </p>
+    }
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">@T("Error_BackHome")</a>
+</div>

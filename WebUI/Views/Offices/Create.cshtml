@@ -1,0 +1,25 @@
+@model Office
+@{
+    ViewData["Title"] = T("Office_New");
+}
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post" novalidate>
+            <partial name="_ValidationSummary" />
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="IsActive" />
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">@T("Office_Name")</label>
+                <input asp-for="Name" class="form-control" autofocus />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">@T("Common_Save")</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">@T("Common_Cancel")</a>
+            </div>
+        </form>
+    </div>
+</div>

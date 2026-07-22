@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Name" xml:space="preserve"><value>Desk Reservation</value></data>
+  <data name="Nav_Calendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="Nav_Reservations" xml:space="preserve"><value>Reservations</value></data>
+  <data name="Nav_Tables" xml:space="preserve"><value>Tables</value></data>
+  <data name="Nav_Offices" xml:space="preserve"><value>Offices</value></data>
+  <data name="Nav_Departments" xml:space="preserve"><value>Departments</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>Users</value></data>
+  <data name="Nav_Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="Nav_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Nav_Administration" xml:space="preserve"><value>Administration</value></data>
+  <data name="Nav_SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Nav_SignOutEverywhere" xml:space="preserve"><value>Sign out everywhere</value></data>
+  <data name="Nav_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Common_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Common_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>Deactivate</value></data>
+  <data name="Common_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Common_Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Common_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Common_Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Common_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Common_Empty" xml:space="preserve"><value>Nothing to show yet.</value></data>
+  <data name="Common_ShowInactive" xml:space="preserve"><value>Show inactive</value></data>
+  <data name="Common_ShowActive" xml:space="preserve"><value>Back to active</value></data>
+  <data name="Common_ConfirmDeactivate" xml:space="preserve"><value>Deactivate this record?</value></data>
+  <data name="Common_Optional" xml:space="preserve"><value>optional</value></data>
+  <data name="Auth_SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Auth_SignInTitle" xml:space="preserve"><value>Sign in to your account</value></data>
+  <data name="Auth_Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Auth_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Auth_ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="Auth_Register" xml:space="preserve"><value>Create account</value></data>
+  <data name="Auth_RegisterTitle" xml:space="preserve"><value>Create your account</value></data>
+  <data name="Auth_NoAccount" xml:space="preserve"><value>Don't have an account?</value></data>
+  <data name="Auth_HaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
+  <data name="Auth_FirstName" xml:space="preserve"><value>First name</value></data>
+  <data name="Auth_LastName" xml:space="preserve"><value>Last name</value></data>
+  <data name="Auth_Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Auth_JobTitle" xml:space="preserve"><value>Job title</value></data>
+  <data name="Auth_Department" xml:space="preserve"><value>Department</value></data>
+  <data name="Auth_AccessDenied" xml:space="preserve"><value>Access denied</value></data>
+  <data name="Auth_AccessDeniedText" xml:space="preserve"><value>You do not have permission to view this page.</value></data>
+  <data name="Calendar_Title" xml:space="preserve"><value>Calendar</value></data>
+  <data name="Calendar_OnlyMine" xml:space="preserve"><value>Only mine</value></data>
+  <data name="Calendar_AllOffices" xml:space="preserve"><value>All offices</value></data>
+  <data name="Calendar_NewReservation" xml:space="preserve"><value>New reservation</value></data>
+  <data name="Calendar_Owner" xml:space="preserve"><value>Booked by</value></data>
+  <data name="Calendar_Office" xml:space="preserve"><value>Office</value></data>
+  <data name="Calendar_Table" xml:space="preserve"><value>Table</value></data>
+  <data name="Calendar_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Calendar_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Calendar_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Calendar_Details" xml:space="preserve"><value>Reservation details</value></data>
+  <data name="Calendar_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Calendar_Week" xml:space="preserve"><value>Week</value></data>
+  <data name="Calendar_Day" xml:space="preserve"><value>Day</value></data>
+  <data name="Calendar_Month" xml:space="preserve"><value>Month</value></data>
+  <data name="Reservation_Title" xml:space="preserve"><value>Reservations</value></data>
+  <data name="Reservation_New" xml:space="preserve"><value>New reservation</value></data>
+  <data name="Reservation_Mine" xml:space="preserve"><value>My reservations</value></data>
+  <data name="Reservation_Office" xml:space="preserve"><value>Office</value></data>
+  <data name="Reservation_Table" xml:space="preserve"><value>Table</value></data>
+  <data name="Reservation_Start" xml:space="preserve"><value>Starts at</value></data>
+  <data name="Reservation_End" xml:space="preserve"><value>Ends at</value></data>
+  <data name="Reservation_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Reservation_Participants" xml:space="preserve"><value>Participants</value></data>
+  <data name="Reservation_ParticipantCount" xml:space="preserve"><value>Participants</value></data>
+  <data name="Reservation_CreatedAt" xml:space="preserve"><value>Created</value></data>
+  <data name="Reservation_Cancel" xml:space="preserve"><value>Cancel reservation</value></data>
+  <data name="Reservation_ConfirmCancel" xml:space="preserve"><value>Cancel this reservation?</value></data>
+  <data name="Reservation_Empty" xml:space="preserve"><value>You have no reservations yet.</value></data>
+  <data name="Reservation_ChooseOffice" xml:space="preserve"><value>Choose an office first</value></data>
+  <data name="Reservation_ChooseTable" xml:space="preserve"><value>Choose a table</value></data>
+  <data name="Reservation_CapacityHint" xml:space="preserve"><value>seats</value></data>
+  <data name="Table_Title" xml:space="preserve"><value>Tables</value></data>
+  <data name="Table_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Table_Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Table_Capacity" xml:space="preserve"><value>Capacity</value></data>
+  <data name="Table_Office" xml:space="preserve"><value>Office</value></data>
+  <data name="Table_New" xml:space="preserve"><value>New table</value></data>
+  <data name="Table_Inactive" xml:space="preserve"><value>Inactive tables</value></data>
+  <data name="Office_Title" xml:space="preserve"><value>Offices</value></data>
+  <data name="Office_Name" xml:space="preserve"><value>Office name</value></data>
+  <data name="Office_New" xml:space="preserve"><value>New office</value></data>
+  <data name="Office_Inactive" xml:space="preserve"><value>Inactive offices</value></data>
+  <data name="Department_Title" xml:space="preserve"><value>Departments</value></data>
+  <data name="Department_Name" xml:space="preserve"><value>Department name</value></data>
+  <data name="Department_New" xml:space="preserve"><value>New department</value></data>
+  <data name="Department_Inactive" xml:space="preserve"><value>Inactive departments</value></data>
+  <data name="User_Title" xml:space="preserve"><value>Users</value></data>
+  <data name="User_FullName" xml:space="preserve"><value>Name</value></data>
+  <data name="User_Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="User_Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="User_JobTitle" xml:space="preserve"><value>Job title</value></data>
+  <data name="User_Department" xml:space="preserve"><value>Department</value></data>
+  <data name="User_Role" xml:space="preserve"><value>Role</value></data>
+  <data name="User_Inactive" xml:space="preserve"><value>Inactive users</value></data>
+  <data name="Profile_Title" xml:space="preserve"><value>My profile</value></data>
+  <data name="Profile_Edit" xml:space="preserve"><value>Edit profile</value></data>
+  <data name="Profile_Info" xml:space="preserve"><value>Profile details</value></data>
+  <data name="Dashboard_Title" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Dashboard_Welcome" xml:space="preserve"><value>Welcome, {0}</value></data>
+  <data name="Dashboard_Upcoming" xml:space="preserve"><value>Your upcoming reservations</value></data>
+  <data name="Dashboard_Total" xml:space="preserve"><value>Total reservations</value></data>
+  <data name="Dashboard_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Error_Text" xml:space="preserve"><value>The request could not be completed.</value></data>
+  <data name="Error_RequestId" xml:space="preserve"><value>Request id</value></data>
+  <data name="Error_BackHome" xml:space="preserve"><value>Back to dashboard</value></data>
+  <data name="Error_NotFound" xml:space="preserve"><value>The page you are looking for does not exist.</value></data>
+  <data name="Error_Forbidden" xml:space="preserve"><value>You do not have permission to view this page.</value></data>
+</root>

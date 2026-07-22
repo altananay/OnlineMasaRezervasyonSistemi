@@ -1,0 +1,289 @@
+/* Teams-inspired dark theme layered on Bootstrap 5.3's dark mode. */
+
+:root {
+    --mrs-accent: #5b5fc7;
+    --mrs-accent-hover: #4f52b2;
+    --mrs-accent-soft: #4a4ba8;
+    --mrs-surface: #1f1f1f;
+    --mrs-surface-2: #292929;
+    --mrs-surface-3: #333333;
+    --mrs-border: #3d3d3d;
+    --mrs-text: #e6e6e6;
+    --mrs-text-muted: #adadad;
+    --mrs-sidebar-width: 15rem;
+    --mrs-now: #d13438;
+}
+
+body {
+    background: #141414;
+    color: var(--mrs-text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- shell ---------- */
+
+.mrs-sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--mrs-sidebar-width);
+    background: var(--mrs-surface);
+    border-inline-end: 1px solid var(--mrs-border);
+    display: flex;
+    flex-direction: column;
+    z-index: 1030;
+    overflow-y: auto;
+}
+
+.mrs-brand {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    padding: 1rem 1.125rem;
+    font-weight: 600;
+    color: var(--mrs-text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--mrs-border);
+}
+
+.mrs-brand i {
+    color: var(--mrs-accent);
+    font-size: 1.35rem;
+}
+
+.mrs-nav {
+    padding: .75rem .625rem;
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+}
+
+.mrs-nav-heading {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--mrs-text-muted);
+    padding: 1rem .625rem .375rem;
+}
+
+.mrs-nav a {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    padding: .5rem .625rem;
+    border-radius: .375rem;
+    color: var(--mrs-text-muted);
+    text-decoration: none;
+    font-size: .9rem;
+}
+
+.mrs-nav a:hover {
+    background: var(--mrs-surface-2);
+    color: var(--mrs-text);
+}
+
+.mrs-nav a.active {
+    background: var(--mrs-accent);
+    color: #fff;
+}
+
+.mrs-main {
+    margin-inline-start: var(--mrs-sidebar-width);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.mrs-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .75rem 1.5rem;
+    background: var(--mrs-surface);
+    border-bottom: 1px solid var(--mrs-border);
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.mrs-content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+.mrs-avatar {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--mrs-accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .mrs-sidebar {
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+    }
+
+    .mrs-sidebar.is-open {
+        transform: none;
+    }
+
+    .mrs-main {
+        margin-inline-start: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+/* ---------- surfaces ---------- */
+
+.card {
+    background: var(--mrs-surface);
+    border: 1px solid var(--mrs-border);
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--mrs-text);
+    --bs-table-border-color: var(--mrs-border);
+    --bs-table-striped-bg: var(--mrs-surface-2);
+    --bs-table-striped-color: var(--mrs-text);
+    --bs-table-hover-bg: var(--mrs-surface-3);
+    --bs-table-hover-color: var(--mrs-text);
+}
+
+.form-control,
+.form-select {
+    background: var(--mrs-surface-2);
+    border-color: var(--mrs-border);
+    color: var(--mrs-text);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: var(--mrs-surface-2);
+    color: var(--mrs-text);
+    border-color: var(--mrs-accent);
+    box-shadow: 0 0 0 .2rem rgba(91, 95, 199, .25);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--mrs-accent);
+    --bs-btn-border-color: var(--mrs-accent);
+    --bs-btn-hover-bg: var(--mrs-accent-hover);
+    --bs-btn-hover-border-color: var(--mrs-accent-hover);
+    --bs-btn-active-bg: var(--mrs-accent-soft);
+    --bs-btn-active-border-color: var(--mrs-accent-soft);
+}
+
+.mrs-auth {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 2rem 1rem;
+}
+
+.mrs-auth-card {
+    width: 100%;
+    max-width: 27rem;
+}
+
+/* ---------- calendar ---------- */
+
+.mrs-calendar {
+    background: var(--mrs-surface);
+    border: 1px solid var(--mrs-border);
+    border-radius: .5rem;
+    padding: .75rem;
+}
+
+.fc {
+    --fc-border-color: var(--mrs-border);
+    --fc-page-bg-color: var(--mrs-surface);
+    --fc-neutral-bg-color: var(--mrs-surface-2);
+    --fc-today-bg-color: rgba(91, 95, 199, .10);
+    --fc-now-indicator-color: var(--mrs-now);
+    --fc-event-bg-color: var(--mrs-accent);
+    --fc-event-border-color: var(--mrs-accent);
+    --fc-small-font-size: .75rem;
+    color: var(--mrs-text);
+}
+
+.fc .fc-toolbar-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.fc .fc-button {
+    background: var(--mrs-surface-2);
+    border-color: var(--mrs-border);
+    color: var(--mrs-text);
+    box-shadow: none;
+    text-transform: capitalize;
+}
+
+.fc .fc-button:hover:not(:disabled) {
+    background: var(--mrs-surface-3);
+    border-color: var(--mrs-border);
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):active {
+    background: var(--mrs-accent);
+    border-color: var(--mrs-accent);
+}
+
+.fc .fc-col-header-cell-cushion {
+    color: var(--mrs-text-muted);
+    padding: .5rem .25rem;
+    text-decoration: none;
+}
+
+/* Teams shows the day number large with the weekday name beside it. */
+.fc .fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion {
+    color: var(--mrs-accent);
+    font-weight: 600;
+}
+
+.fc .fc-timegrid-slot {
+    height: 2.25rem;
+}
+
+.fc .fc-timegrid-slot-label-cushion,
+.fc .fc-list-day-text {
+    color: var(--mrs-text-muted);
+    font-size: .75rem;
+}
+
+.fc .fc-timegrid-event {
+    border-radius: .25rem;
+    border-inline-start: 3px solid #7f83e8;
+    padding: .125rem .25rem;
+}
+
+.fc-event-foreign {
+    --fc-event-bg-color: #3b3d63;
+    --fc-event-border-color: #3b3d63;
+}
+
+.fc .fc-event-cancelled {
+    opacity: .5;
+    text-decoration: line-through;
+}
+
+.fc-theme-standard .fc-scrollgrid,
+.fc-theme-standard td,
+.fc-theme-standard th {
+    border-color: var(--mrs-border);
+}
