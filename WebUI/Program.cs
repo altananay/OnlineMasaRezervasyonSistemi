@@ -6,13 +6,20 @@ using WebUI.Security;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+if (builder.Environment.IsDevelopment())
+{
+    // Local settings come from the repository's .env — the same file docker-compose
+    // reads. Real environment variables still take precedence over it.
+    builder.Configuration.AddRepositoryDotEnv(builder.Environment.ContentRootPath);
+}
+
 builder.Services.AddControllersWithViews()
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
 
 builder.Services.AddDataAccess(builder.Configuration);
 builder.Services.AddBusiness(builder.Configuration);
-builder.Services.AddJwtCookieAuthentication(builder.Configuration);
+builder.Services.AddJwtCookieAuthentication(builder.Configuration, builder.Environment);
 builder.Services.AddAppLocalization();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

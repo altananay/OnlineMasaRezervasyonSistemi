@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Business.Abstract;
 using Business.Concrete;
@@ -28,14 +29,10 @@ namespace WebUI.Extensions
             string connectionString = configuration.GetConnectionString("SqlServer")
                 ?? throw new InvalidOperationException(
                     "Connection string 'SqlServer' is not configured.\n" +
-                    "In development, set it with:\n" +
-                    "  dotnet user-secrets set \"ConnectionStrings:SqlServer\" " +
-                    "\"Server=localhost,1433;Database=MasaRezervasyon;User Id=sa;Password=<.env password>;" +
-                    "TrustServerCertificate=True;Encrypt=True\" --project WebUI\n" +
-                    "In production, set the ConnectionStrings__SqlServer environment variable.\n" +
-                    "Note: User Secrets are only loaded when ASPNETCORE_ENVIRONMENT=Development. " +
-                    "Run `dotnet run --project WebUI` from the repository root so launchSettings.json " +
-                    "applies, or set the variable yourself.");
+                    "For local development, create a .env file in the repository root " +
+                    "(copy .env.example) containing MSSQL_SA_PASSWORD=<your password>. " +
+                    "The connection string is built from it automatically.\n" +
+                    "In production, set the ConnectionStrings__SqlServer environment variable.");
 
             services.AddDbContext<ReservationDbContext>(options => options.UseSqlServer(connectionString));
 
@@ -81,20 +78,36 @@ namespace WebUI.Extensions
 
         public static IServiceCollection AddJwtCookieAuthentication(
             this IServiceCollection services,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IHostEnvironment environment)
         {
             IConfigurationSection section = configuration.GetSection(JwtOptions.SectionName);
-            services.Configure<JwtOptions>(section);
 
             JwtOptions options = section.Get<JwtOptions>()
                 ?? throw new InvalidOperationException("The 'Jwt' configuration section is missing.");
 
             if (string.IsNullOrWhiteSpace(options.SigningKey) || options.SigningKey.Length < 32)
             {
-                throw new InvalidOperationException(
-                    "Jwt:SigningKey must be configured with at least 32 characters. Set it through " +
-                    "User Secrets in development or the Jwt__SigningKey environment variable.");
+                if (!environment.IsDevelopment())
+                {
+                    throw new InvalidOperationException(
+                        "Jwt:SigningKey must be configured with at least 32 characters. " +
+                        "Set the Jwt__SigningKey environment variable.");
+                }
+
+                // Keep local development zero-setup. The key is per-run, so sessions do
+                // not survive a restart; set JWT_SIGNING_KEY in .env to make it stable.
+                options.SigningKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
             }
+
+            services.Configure<JwtOptions>(jwt =>
+            {
+                jwt.Issuer = options.Issuer;
+                jwt.Audience = options.Audience;
+                jwt.SigningKey = options.SigningKey;
+                jwt.AccessTokenMinutes = options.AccessTokenMinutes;
+                jwt.RefreshTokenDays = options.RefreshTokenDays;
+            });
 
             services.AddSingleton<AuthCookieManager>();
             services.AddScoped<IAuthorizationHandler, ReservationOwnerHandler>();

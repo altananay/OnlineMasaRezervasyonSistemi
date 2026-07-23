@@ -14,69 +14,25 @@
 - Docker Desktop (Linux engine)
 - `dotnet-ef` aracı: `dotnet tool install --global dotnet-ef`
 
-### 1. Veritabanını başlat
+### 1. `.env` oluştur
+
+Tek kurulum adımı budur. Hem docker-compose hem uygulama bu dosyayı okur; `.gitignore`'da olduğu için repoya girmez.
 
 ```bash
 cp .env.example .env
 ```
 
-`.env` içindeki `MSSQL_SA_PASSWORD` değerini kendi parolanla değiştir (en az 8 karakter; büyük harf, küçük harf, rakam ve sembol içermeli), sonra:
+`MSSQL_SA_PASSWORD` değerini kendi parolanla değiştir (en az 8 karakter; büyük harf, küçük harf, rakam ve sembol). Uygulama bağlantı dizesini bu değerden **kendisi kurar** — ayrıca bir yere yazman gerekmez.
+
+`SEED_ADMIN_PASSWORD` da doldurulursa veritabanı boşken ilk yönetici o parolayla oluşturulur. `JWT_SIGNING_KEY` boş bırakılabilir; o zaman her çalıştırmada rastgele üretilir (yeniden başlatınca oturumlar düşer). Sabit kalmasını istiyorsan 32+ karakterlik bir değer yaz.
+
+### 2. Veritabanını başlat
 
 ```bash
 docker compose up -d
 ```
 
-### 2. Gizli değerleri ayarla
-
-Bağlantı dizesi, JWT imzalama anahtarı ve ilk admin parolası **asla** `appsettings.json` içinde tutulmaz. Geliştirmede User Secrets, üretimde ortam değişkeni kullanılır.
-
-En kolay yol — `.env` dosyasını okuyup dördünü de kuran script (mevcut değerleri korur, sadece eksikleri doldurur):
-
-```powershell
-./scripts/setup-secrets.ps1
-```
-
-Elle kurmak istersen:
-
-```bash
-dotnet user-secrets set "ConnectionStrings:SqlServer" "Server=localhost,1433;Database=MasaRezervasyon;User Id=sa;Password=<.env icindeki parola>;TrustServerCertificate=True;Encrypt=True" --project WebUI
-```
-
-```bash
-dotnet user-secrets set "Jwt:SigningKey" "<en az 32 karakterlik rastgele deger>" --project WebUI
-```
-
-```bash
-dotnet user-secrets set "Seed:AdminEmail" "admin@masarezervasyon.local" --project WebUI
-```
-
-```bash
-dotnet user-secrets set "Seed:AdminPassword" "<ilk admin parolasi>" --project WebUI
-```
-
-> `Seed:AdminPassword` ayarlanmazsa uygulama açılır ama admin kullanıcı oluşturulmaz ve log'a uyarı düşer.
-
-Ayarların yerinde olduğunu doğrula:
-
-```bash
-dotnet user-secrets list --project WebUI
-```
-
-`No secrets configured for this application.` çıktısını alıyorsan User Secrets deposu (`%APPDATA%\Microsoft\UserSecrets\<UserSecretsId>\secrets.json`) yok demektir; `./scripts/setup-secrets.ps1` onu yeniden kurar.
-
-> **Admin parolası uyarısı:** seeder yöneticiyi yalnızca boş veritabanında oluşturur. Secrets'ı kaybedip yeniden kurarsan yeni üretilen parola, veritabanındaki mevcut kayıtla eşleşmez. Eski parolayı biliyorsan onu `Seed:AdminPassword` olarak yaz; bilmiyorsan `docker compose down -v && docker compose up -d` ile temiz bir veritabanından başla.
-
-> **User Secrets yalnızca `ASPNETCORE_ENVIRONMENT=Development` iken yüklenir.** Ortamı `WebUI/Properties/launchSettings.json` ayarlar, o da ancak `dotnet run` **repo kökünden** çalıştırıldığında devreye girer. Başka bir dizinden veya `--no-launch-profile` ile çalıştırırsan ortam Production olur ve uygulama "Connection string 'SqlServer' is not configured" hatasıyla açılmaz. Bu durumda değerleri ortam değişkeni olarak vermen gerekir (`ConnectionStrings__SqlServer`, `Jwt__SigningKey`).
-
-### 3. Şemayı oluştur
-
-```bash
-dotnet ef database update --project DataAccess --startup-project WebUI
-```
-
-Development ortamında uygulama açılışta bekleyen migration'ları zaten kendisi uygular; bu komut CI/üretim veya `dotnet run` öncesi kontrol içindir.
-
-### 4. HTTPS geliştirme sertifikasına güven
+### 3. HTTPS geliştirme sertifikasına güven
 
 Tarayıcının `https://localhost:7232` adresini açabilmesi için bir kereliğine:
 
@@ -84,13 +40,33 @@ Tarayıcının `https://localhost:7232` adresini açabilmesi için bir kereliği
 dotnet dev-certs https --trust
 ```
 
-### 5. Çalıştır
+### 4. Çalıştır
+
+Repo kökünden:
 
 ```bash
 dotnet run --project WebUI
 ```
 
-`https://localhost:7232` → giriş ekranı. Seed edilen admin hesabıyla giriş yapabilirsin.
+`https://localhost:7232` → giriş ekranı. Uygulama açılışta bekleyen migration'ları uygular; veritabanı boşsa örnek ofis/masaları ve `.env`'deki bilgilerle ilk yöneticiyi oluşturur.
+
+---
+
+## Konfigürasyon
+
+| Ayar | Geliştirme | Üretim |
+|---|---|---|
+| Bağlantı dizesi | `.env` → `MSSQL_SA_PASSWORD` (dizeyi uygulama kurar) | `ConnectionStrings__SqlServer` |
+| JWT anahtarı | `.env` → `JWT_SIGNING_KEY`, boşsa çalışma başına rastgele | `Jwt__SigningKey` (zorunlu, 32+ karakter) |
+| İlk yönetici | `.env` → `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | seed çalışmaz |
+
+Öncelik sırası: **ortam değişkenleri > `.env` > `appsettings.json`.** Yani CI'da veya kabuktan verilen bir değer `.env`'i her zaman ezer.
+
+`.env`'den herhangi bir ayar `__` ile de geçilebilir; `Jwt__AccessTokenMinutes=30` gibi.
+
+`appsettings.json` içinde **hiçbir sır yoktur** ve `.env` git'e girmez. Üretimde `.env` okunmaz — orada yalnızca ortam değişkenleri geçerlidir.
+
+> **Yönetici parolası:** seeder yöneticiyi yalnızca veritabanı boşken oluşturur. `SEED_ADMIN_PASSWORD`'ü sonradan değiştirmek mevcut kaydı güncellemez. Temiz başlamak için: `docker compose down -v && docker compose up -d`
 
 ---
 
@@ -179,7 +155,7 @@ Parolalar PBKDF2-HMAC-SHA256 ile (210.000 tur, 128 bit salt, 256 bit hash) sakla
 
 ### Gizli değerler
 
-`appsettings.json` içinde hiçbir sır yoktur. `ConnectionStrings:SqlServer`, `Jwt:SigningKey` ve `Seed:AdminPassword` User Secrets veya ortam değişkeninden (`Jwt__SigningKey` gibi) okunur. `Jwt:SigningKey` 32 karakterden kısaysa uygulama açılışta hata verir.
+`appsettings.json` içinde hiçbir sır yoktur. Geliştirmede değerler gitignore'lanmış `.env` dosyasından, üretimde ortam değişkenlerinden gelir (bkz. [Konfigürasyon](#konfigürasyon)). Üretimde `Jwt:SigningKey` eksik veya 32 karakterden kısaysa uygulama açılışta hata verir; geliştirmede kurulumu engellememek için çalışma başına rastgele bir anahtar üretilir.
 
 ---
 

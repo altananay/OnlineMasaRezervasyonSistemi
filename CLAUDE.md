@@ -96,7 +96,7 @@ Domain naming is **English throughout** — the codebase was translated from Tur
 
 If any item below is violated, the change is invalid.
 
-1. No secrets in code, tests, logs, or docs. Connection strings, `Jwt:SigningKey` and seed passwords come from User Secrets or environment variables only.
+1. No secrets in code, tests, logs, or docs. Connection strings, `Jwt:SigningKey` and seed passwords come from the gitignored `.env` (development) or environment variables (production) only.
 2. No unvalidated external input reaches `Business/Concrete` managers.
 3. No schema change to `Entity/Concrete` without a matching EF Core migration.
 4. No layer-boundary violations (see §7).
@@ -138,7 +138,7 @@ dotnet watch run --project WebUI
 dotnet publish WebUI -c Release -o ./publish
 ```
 
-See `README.md` for first-time setup (User Secrets, dev certificate).
+First-time setup is one step: copy `.env.example` to `.env` and set `MSSQL_SA_PASSWORD`. See `README.md` for the details and the dev certificate.
 
 ---
 
@@ -245,7 +245,7 @@ When you add a business rule, add its boundary cases. When you add a DAL query, 
 
 ## 10) Security
 
-- **Secrets** never live in `appsettings.json`. `ConnectionStrings:SqlServer`, `Jwt:SigningKey`, `Seed:AdminPassword` come from User Secrets (development) or environment variables (production). Startup fails fast if the connection string is missing or the signing key is shorter than 32 characters.
+- **Secrets** never live in `appsettings.json`. In development they come from the gitignored `.env` at the repo root, loaded by `DotEnvExtensions.AddRepositoryDotEnv` (Development only) — the same file docker-compose reads, so the database password exists in exactly one place. The connection string is derived from `MSSQL_SA_PASSWORD`; `JWT_SIGNING_KEY`, `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` map to their configuration keys, and any `A__B` entry maps to `A:B`. Real environment variables are re-applied afterwards so they always win. In production only environment variables are read, and startup fails fast if the connection string is missing or the signing key is shorter than 32 characters. Development tolerates a missing signing key by generating a per-run one — never do that outside Development.
 - **Authentication**: JWT access (15 min) + refresh (7 days) tokens in HttpOnly/Secure/SameSite=Strict cookies. `JwtBearerEvents.OnMessageReceived` reads the cookie; `OnTokenValidated` compares the `token_version` claim against the database so revoked sessions stop working before the access token expires. `JwtRefreshMiddleware` performs the silent refresh and must stay **before** `UseAuthentication()`.
 - **Refresh rotation with reuse detection**: replaying an already-rotated token revokes every session of that user and bumps `TokenVersion`.
 - **Passwords**: PBKDF2-HMAC-SHA256, 210,000 iterations, 128-bit salt, 256-bit hash. Never log or bind them.
