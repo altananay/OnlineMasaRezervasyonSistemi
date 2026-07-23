@@ -30,6 +30,14 @@ docker compose up -d
 
 Bağlantı dizesi, JWT imzalama anahtarı ve ilk admin parolası **asla** `appsettings.json` içinde tutulmaz. Geliştirmede User Secrets, üretimde ortam değişkeni kullanılır.
 
+En kolay yol — `.env` dosyasını okuyup dördünü de kuran script (mevcut değerleri korur, sadece eksikleri doldurur):
+
+```powershell
+./scripts/setup-secrets.ps1
+```
+
+Elle kurmak istersen:
+
 ```bash
 dotnet user-secrets set "ConnectionStrings:SqlServer" "Server=localhost,1433;Database=MasaRezervasyon;User Id=sa;Password=<.env icindeki parola>;TrustServerCertificate=True;Encrypt=True" --project WebUI
 ```
@@ -53,6 +61,10 @@ Ayarların yerinde olduğunu doğrula:
 ```bash
 dotnet user-secrets list --project WebUI
 ```
+
+`No secrets configured for this application.` çıktısını alıyorsan User Secrets deposu (`%APPDATA%\Microsoft\UserSecrets\<UserSecretsId>\secrets.json`) yok demektir; `./scripts/setup-secrets.ps1` onu yeniden kurar.
+
+> **Admin parolası uyarısı:** seeder yöneticiyi yalnızca boş veritabanında oluşturur. Secrets'ı kaybedip yeniden kurarsan yeni üretilen parola, veritabanındaki mevcut kayıtla eşleşmez. Eski parolayı biliyorsan onu `Seed:AdminPassword` olarak yaz; bilmiyorsan `docker compose down -v && docker compose up -d` ile temiz bir veritabanından başla.
 
 > **User Secrets yalnızca `ASPNETCORE_ENVIRONMENT=Development` iken yüklenir.** Ortamı `WebUI/Properties/launchSettings.json` ayarlar, o da ancak `dotnet run` **repo kökünden** çalıştırıldığında devreye girer. Başka bir dizinden veya `--no-launch-profile` ile çalıştırırsan ortam Production olur ve uygulama "Connection string 'SqlServer' is not configured" hatasıyla açılmaz. Bu durumda değerleri ortam değişkeni olarak vermen gerekir (`ConnectionStrings__SqlServer`, `Jwt__SigningKey`).
 
