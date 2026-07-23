@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="Office_Name_Required" xml:space="preserve">
+    <value>Ofis adı boş olamaz.</value>
+  </data>
+  <data name="Department_Name_Required" xml:space="preserve">
+    <value>Departman adı boş olamaz.</value>
+  </data>
+  <data name="Table_Name_Required" xml:space="preserve">
+    <value>Masa adı boş olamaz.</value>
+  </data>
+  <data name="Table_Code_Required" xml:space="preserve">
+    <value>Masa kodu boş olamaz.</value>
+  </data>
+  <data name="Table_Office_Required" xml:space="preserve">
+    <value>Lütfen bir ofis seçin.</value>
+  </data>
+  <data name="Table_Capacity_Range" xml:space="preserve">
+    <value>Kapasite 1 ile 100 arasında olmalıdır.</value>
+  </data>
+  <data name="User_FirstName_Required" xml:space="preserve">
+    <value>Ad boş olamaz.</value>
+  </data>
+  <data name="User_LastName_Required" xml:space="preserve">
+    <value>Soyad boş olamaz.</value>
+  </data>
+  <data name="User_Email_Required" xml:space="preserve">
+    <value>E-posta boş olamaz.</value>
+  </data>
+  <data name="User_Email_Invalid" xml:space="preserve">
+    <value>Geçerli bir e-posta adresi girin.</value>
+  </data>
+  <data name="User_Email_Domain" xml:space="preserve">
+    <value>E-posta şu alan adlarından birine ait olmalıdır: {0}.</value>
+  </data>
+  <data name="User_JobTitle_Required" xml:space="preserve">
+    <value>Görev boş olamaz.</value>
+  </data>
+  <data name="User_Department_Required" xml:space="preserve">
+    <value>Lütfen bir departman seçin.</value>
+  </data>
+  <data name="Password_Required" xml:space="preserve">
+    <value>Parola boş olamaz.</value>
+  </data>
+  <data name="Password_TooShort" xml:space="preserve">
+    <value>Parola en az {0} karakter olmalıdır.</value>
+  </data>
+  <data name="Password_Mismatch" xml:space="preserve">
+    <value>Parolalar eşleşmiyor.</value>
+  </data>
+  <data name="Reservation_Table_Required" xml:space="preserve">
+    <value>Lütfen bir masa seçin.</value>
+  </data>
+  <data name="Reservation_Start_Required" xml:space="preserve">
+    <value>Başlangıç tarihi ve saati zorunludur.</value>
+  </data>
+  <data name="Reservation_End_Required" xml:space="preserve">
+    <value>Bitiş tarihi ve saati zorunludur.</value>
+  </data>
+  <data name="Reservation_End_After_Start" xml:space="preserve">
+    <value>Bitiş saati başlangıç saatinden sonra olmalıdır.</value>
+  </data>
+  <data name="Reservation_Start_Not_Past" xml:space="preserve">
+    <value>Geçmiş bir tarihe rezervasyon yapılamaz.</value>
+  </data>
+  <data name="Reservation_Too_Long" xml:space="preserve">
+    <value>Bir rezervasyon {0} saatten uzun olamaz.</value>
+  </data>
+  <data name="Error_ReservationOverlap" xml:space="preserve">
+    <value>Masa, seçilen zaman aralığının bir kısmında zaten rezerve edilmiş.</value>
+  </data>
+  <data name="Error_CapacityExceeded" xml:space="preserve">
+    <value>Masa {0} kişilik, ancak {1} kişi gerekiyor.</value>
+  </data>
+  <data name="Error_StartInPast" xml:space="preserve">
+    <value>Geçmiş bir tarihe rezervasyon yapılamaz.</value>
+  </data>
+  <data name="Error_EndBeforeStart" xml:space="preserve">
+    <value>Bitiş saati başlangıç saatinden sonra olmalıdır.</value>
+  </data>
+  <data name="Error_TableInactive" xml:space="preserve">
+    <value>Seçilen masa kullanılabilir değil.</value>
+  </data>
+  <data name="Error_EmailTaken" xml:space="preserve">
+    <value>Bu e-posta adresi zaten kayıtlı.</value>
+  </data>
+  <data name="Error_InvalidCredentials" xml:space="preserve">
+    <value>E-posta veya parola hatalı.</value>
+  </data>
+  <data name="Error_NotFound" xml:space="preserve">
+    <value>İstenen kayıt bulunamadı.</value>
+  </data>
+  <data name="Error_Unexpected" xml:space="preserve">
+    <value>Bir şeyler ters gitti. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="Status_Pending" xml:space="preserve">
+    <value>Beklemede</value>
+  </data>
+  <data name="Status_Approved" xml:space="preserve">
+    <value>Onaylandı</value>
+  </data>
+  <data name="Status_Cancelled" xml:space="preserve">
+    <value>İptal edildi</value>
+  </data>
+  <data name="Status_Completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+  </data>
+</root>

@@ -1,0 +1,12 @@
+@model List<Office>
+@{
+    int? selectedId = ViewBag.SelectedId as int?;
+}
+
+<select name="OfficeId" id="office-select" class="form-select">
+    <option value="">@T("Reservation_ChooseOffice")</option>
+    @foreach (Office office in Model)
+    {
+        <option value="@office.Id" selected="@(selectedId == office.Id)">@office.Name</option>
+    }
+</select>

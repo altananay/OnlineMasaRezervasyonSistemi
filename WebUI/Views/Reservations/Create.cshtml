@@ -1,0 +1,108 @@
+@model ReservationRequestDto
+@{
+    ViewData["Title"] = T("Reservation_New");
+}
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post" novalidate>
+            <partial name="_ValidationSummary" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="office-select" class="form-label">@T("Reservation_Office")</label>
+                    @await Component.InvokeAsync("OfficeList")
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TableId" class="form-label">@T("Reservation_Table")</label>
+                    <select asp-for="TableId" id="table-select" class="form-select">
+                        <option value="">@T("Reservation_ChooseOffice")</option>
+                    </select>
+                    <span asp-validation-for="TableId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="StartsAt" class="form-label">@T("Reservation_Start")</label>
+                    <input asp-for="StartsAt" class="form-control" type="datetime-local" />
+                    <span asp-validation-for="StartsAt" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="EndsAt" class="form-label">@T("Reservation_End")</label>
+                    <input asp-for="EndsAt" class="form-control" type="datetime-local" />
+                    <span asp-validation-for="EndsAt" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label for="participants" class="form-label">@T("Reservation_Participants")</label>
+                    @await Component.InvokeAsync("UserPicker", new { selectedIds = Model.ParticipantUserIds })
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label">
+                        @T("Reservation_Description")
+                        <span class="text-body-secondary small">(@T("Common_Optional"))</span>
+                    </label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">@T("Common_Save")</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">@T("Common_Cancel")</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/vendor/tom-select/tom-select.bootstrap5.min.css" />
+}
+
+@section Scripts {
+    <script src="~/vendor/tom-select/tom-select.complete.min.js"></script>
+    <script>
+        (function () {
+            new TomSelect('#participants', { plugins: ['remove_button'], maxOptions: null });
+
+            const officeSelect = document.getElementById('office-select');
+            const tableSelect = document.getElementById('table-select');
+            const tablesUrl = @Html.Raw(Json.Serialize(Url.Action("TablesByOffice", "Reservations")));
+            const placeholder = @Html.Raw(Json.Serialize(T("Reservation_ChooseTable")));
+            const seats = @Html.Raw(Json.Serialize(T("Reservation_CapacityHint")));
+            const selectedTableId = @Html.Raw(Json.Serialize(Model.TableId));
+
+            async function loadTables() {
+                tableSelect.innerHTML = '';
+
+                if (!officeSelect.value) {
+                    tableSelect.add(new Option(@Html.Raw(Json.Serialize(T("Reservation_ChooseOffice"))), ''));
+                    return;
+                }
+
+                const response = await fetch(tablesUrl + '?officeId=' + encodeURIComponent(officeSelect.value), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const tables = await response.json();
+                tableSelect.add(new Option(placeholder, ''));
+
+                for (const table of tables) {
+                    const option = new Option(
+                        table.name + ' (' + table.code + ' · ' + table.capacity + ' ' + seats + ')',
+                        table.id);
+                    option.selected = table.id === selectedTableId;
+                    tableSelect.add(option);
+                }
+            }
+
+            officeSelect.addEventListener('change', loadTables);
+            loadTables();
+        })();
+    </script>
+}

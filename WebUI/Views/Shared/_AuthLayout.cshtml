@@ -1,0 +1,49 @@
+@using System.Globalization
+@{
+    string currentCulture = CultureInfo.CurrentUICulture.Name;
+    string returnUrl = ViewContext.HttpContext.Request.Path + ViewContext.HttpContext.Request.QueryString;
+}
+<!DOCTYPE html>
+<html lang="@currentCulture" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · @T("App_Name")</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/vendor/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="mrs-auth">
+        <div class="mrs-auth-card">
+            <div class="text-center mb-4">
+                <i class="bi bi-calendar2-week-fill fs-1" style="color: var(--mrs-accent)"></i>
+                <h1 class="h4 mt-2 mb-0">@T("App_Name")</h1>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    @RenderBody()
+                </div>
+            </div>
+
+            <form asp-controller="Culture" asp-action="Set" method="post" class="text-center mt-3">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <div class="btn-group btn-group-sm" role="group" aria-label="@T("Nav_Language")">
+                    <button type="submit" name="culture" value="tr-TR"
+                            class="btn @(currentCulture == "tr-TR" ? "btn-primary" : "btn-outline-secondary")">
+                        Türkçe
+                    </button>
+                    <button type="submit" name="culture" value="en-US"
+                            class="btn @(currentCulture == "en-US" ? "btn-primary" : "btn-outline-secondary")">
+                        English
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+</body>
+</html>

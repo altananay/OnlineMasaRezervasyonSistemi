@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = T("Auth_AccessDenied");
+    Layout = "_AuthLayout";
+}
+
+<div class="text-center">
+    <i class="bi bi-shield-lock fs-1 text-danger"></i>
+    <h2 class="h5 mt-3">@T("Auth_AccessDenied")</h2>
+    <p class="text-body-secondary">@T("Auth_AccessDeniedText")</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">@T("Error_BackHome")</a>
+</div>

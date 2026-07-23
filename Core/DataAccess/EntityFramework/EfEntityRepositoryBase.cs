@@ -1,60 +1,71 @@
-﻿using Core.Entities;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Core.Entities;
 
 namespace Core.DataAccess.EntityFramework
 {
-    public class EfEntityRepositoryBase<TEntity, TContext> : IEntityRepository<TEntity> where TEntity : class, IEntity, new() where TContext : DbContext, new()
+    /// <summary>
+    /// Base EF Core implementation of <see cref="IEntityRepository{TEntity}"/>.
+    /// The context is injected and owned by the DI container (scoped per request) —
+    /// this type must never construct or dispose one itself.
+    /// </summary>
+    public abstract class EfEntityRepositoryBase<TEntity, TContext> : IEntityRepository<TEntity>
+        where TEntity : class, IEntity
+        where TContext : DbContext
     {
-        public void Add(TEntity entity)
+        protected readonly TContext Context;
+
+        protected EfEntityRepositoryBase(TContext context)
         {
-            using (TContext context = new TContext())
-            {
-                var addedEntity = context.Entry(entity);
-                addedEntity.State = EntityState.Added;
-                context.SaveChanges();
-            }
+            Context = context;
         }
 
-        public void Delete(TEntity entity)
+        public async Task<List<TEntity>> GetAllAsync(
+            Expression<Func<TEntity, bool>>? filter = null,
+            CancellationToken cancellationToken = default)
         {
-            using (TContext context = new TContext())
+            IQueryable<TEntity> query = Context.Set<TEntity>().AsNoTracking();
+
+            if (filter is not null)
             {
-                var deletedEntity = context.Entry(entity);
-                deletedEntity.State = EntityState.Deleted;
-                context.SaveChanges();
+                query = query.Where(filter);
             }
+
+            return await query.ToListAsync(cancellationToken);
         }
 
-        public TEntity Get(Expression<Func<TEntity, bool>> filter)
+        public Task<TEntity?> GetAsync(
+            Expression<Func<TEntity, bool>> filter,
+            CancellationToken cancellationToken = default)
         {
-            using (TContext context = new TContext())
-            {
-                return context.Set<TEntity>().SingleOrDefault(filter);
-            }
+            return Context.Set<TEntity>()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(filter, cancellationToken);
         }
 
-        public List<TEntity> GetAll(Expression<Func<TEntity, bool>> filter = null)
+        public Task<bool> AnyAsync(
+            Expression<Func<TEntity, bool>> filter,
+            CancellationToken cancellationToken = default)
         {
-            using (TContext context = new TContext())
-            {
-                return filter == null ? context.Set<TEntity>().ToList() : context.Set<TEntity>().Where(filter).ToList();
-            }
+            return Context.Set<TEntity>().AnyAsync(filter, cancellationToken);
         }
 
-        public void Update(TEntity entity)
+        public async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)
         {
-            using (TContext context = new TContext())
-            {
-                var updatedEntity = context.Entry(entity);
-                updatedEntity.State = EntityState.Modified;
-                context.SaveChanges();
-            }
+            await Context.Set<TEntity>().AddAsync(entity, cancellationToken);
+            await Context.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default)
+        {
+            Context.Set<TEntity>().Update(entity);
+            await Context.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default)
+        {
+            Context.Set<TEntity>().Remove(entity);
+            await Context.SaveChangesAsync(cancellationToken);
         }
     }
 }

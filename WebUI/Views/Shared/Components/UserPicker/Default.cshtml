@@ -1,0 +1,14 @@
+@model List<UserDto>
+@{
+    var selectedIds = ViewBag.SelectedIds as HashSet<int> ?? [];
+}
+
+<select name="ParticipantUserIds" id="participants" class="form-select" multiple
+        aria-label="@T("Reservation_Participants")">
+    @foreach (UserDto user in Model)
+    {
+        <option value="@user.Id" selected="@selectedIds.Contains(user.Id)">
+            @user.FullName — @user.Email
+        </option>
+    }
+</select>

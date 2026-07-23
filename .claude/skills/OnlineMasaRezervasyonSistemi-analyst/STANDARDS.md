@@ -44,6 +44,9 @@ Use this scaffold. Replace all `{{PLACEHOLDER}}` values with real content found 
     .medium { background: #2d2008; color: #e3b341; }
     .low    { background: #0d2216; color: #3fb950; }
     .none   { background: #21262d; color: #8b949e; }
+    .authed { background: #12213d; color: #58a6ff; }
+    .admin  { background: #2d1a3d; color: #bc8cff; }
+    .policy { background: #1a2f2f; color: #39c5cf; }
     pre.mermaid { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 1rem; overflow-x: auto; }
     details summary { cursor: pointer; font-weight: 600; padding: 0.5rem 0; color: #58a6ff; }
     details[open] summary { margin-bottom: 0.5rem; }
@@ -58,7 +61,7 @@ Use this scaffold. Replace all `{{PLACEHOLDER}}` values with real content found 
     <a href="#controllers">Controllers</a>
     <a href="#services">Services</a>
     <a href="#data">Data Layer</a>
-    <a href="#auth">Auth & Wiring</a>
+    <a href="#auth">Auth &amp; Wiring</a>
     <a href="#dependencies">External Dependencies</a>
     <a href="#risks">Risk Matrix</a>
     <a href="#handoff">Handoff Notes</a>
@@ -78,13 +81,14 @@ Use this scaffold. Replace all `{{PLACEHOLDER}}` values with real content found 
       <table>
         <thead><tr><th>Component</th><th>Version</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>.NET</td><td>{{version}}</td><td>{{notes — flag EOL if below baseline}}</td></tr>
-          <tr><td>ASP.NET Core MVC</td><td>{{version}}</td><td>{{notes — Razor views, AddControllersWithViews only}}</td></tr>
-          <tr><td>Entity Framework Core</td><td>{{version}}</td><td>{{notes}}</td></tr>
+          <tr><td>.NET</td><td>{{version}}</td><td>{{source: Directory.Build.props / global.json}}</td></tr>
+          <tr><td>ASP.NET Core MVC</td><td>{{version}}</td><td>{{Razor views, AddControllersWithViews only}}</td></tr>
+          <tr><td>Entity Framework Core</td><td>{{version}}</td><td>{{Code First, migrations present}}</td></tr>
           <tr><td>EF Core SQL Server provider</td><td>{{version}}</td><td>{{notes}}</td></tr>
-          <tr><td>FluentValidation</td><td>{{version}}</td><td>{{notes}}</td></tr>
-          <tr><td>FluentValidation.AspNetCore</td><td>{{version}}</td><td>{{notes}}</td></tr>
-          <tr><td>Scaffolding tool (dev-only)</td><td>{{version}}</td><td>Microsoft.VisualStudio.Web.CodeGeneration.Design, WebUI.csproj only</td></tr>
+          <tr><td>FluentValidation</td><td>{{version}}</td><td>{{core + DependencyInjectionExtensions, version parity}}</td></tr>
+          <tr><td>JwtBearer / IdentityModel</td><td>{{versions}}</td><td>{{notes}}</td></tr>
+          <tr><td>Test stack</td><td>{{versions}}</td><td>{{xunit.v3 / NSubstitute / Shouldly}}</td></tr>
+          <tr><td>Front-end assets</td><td>{{versions}}</td><td>{{vendored under wwwroot/vendor, no CDN, no jQuery}}</td></tr>
         </tbody>
       </table>
     </section>
@@ -93,25 +97,26 @@ Use this scaffold. Replace all `{{PLACEHOLDER}}` values with real content found 
       <h2>3. Controller/Action Inventory</h2>
       <h3>Controllers (<code>WebUI/Controllers</code>)</h3>
       <table>
-        <thead><tr><th>Verb</th><th>Route</th><th>Handler</th><th>Auth</th><th>Bound Model</th><th>Returns</th></tr></thead>
+        <thead><tr><th>Verb</th><th>Route</th><th>Handler</th><th>Auth</th><th>Anti-forgery</th><th>Bound Model</th><th>Returns</th></tr></thead>
         <tbody>
           <tr>
             <td>{{GET/POST}}</td>
             <td><code>{{/Controller/Action/{id?}}}</code></td>
             <td>{{ClassName#Action}}</td>
-            <td><span class="badge none">None</span></td>
-            <td>{{Entity/DTO type or —}}</td>
-            <td>{{View / RedirectToAction / Json}}</td>
+            <td><span class="badge authed">{{Authenticated}}</span></td>
+            <td>{{yes / n-a}}</td>
+            <td>{{DTO/entity type or —}}</td>
+            <td>{{View / RedirectToAction / Json / Forbid}}</td>
           </tr>
         </tbody>
       </table>
-      <p><em>Routing is entirely convention-based via the single route registered in Program.cs (<code>{controller=Home}/{action=Index}/{id?}</code>) — there is no attribute routing anywhere in this codebase. Auth is "None" for every row unless SKILL.md's audit procedure finds an <code>[Authorize]</code> attribute somewhere — do not guess.</em></p>
+      <p><em>Routing is entirely convention-based via the single route registered in Program.cs (<code>{controller=Home}/{action=Index}/{id?}</code>) — there is no attribute routing. The Auth column must state the <strong>effective</strong> requirement after resolving class-level and action-level attributes together.</em></p>
     </section>
 
     <section id="services">
       <h2>4. Service &amp; Layer Catalogue</h2>
       <table>
-        <thead><tr><th>Manager</th><th>Responsibility</th><th>Dal Interface Used</th><th>Instantiated By (controllers)</th><th>Ef*Dal Implementation</th></tr></thead>
+        <thead><tr><th>Manager</th><th>Responsibility</th><th>Dal Interface(s) Injected</th><th>Consumed By</th><th>Ef*Dal Implementation</th></tr></thead>
         <tbody>
           <tr><td>{{XManager}}</td><td>{{one sentence}}</td><td>{{IXDal}}</td><td>{{ControllerName(s)}}</td><td>{{EfXDal}}</td></tr>
         </tbody>
@@ -124,11 +129,11 @@ graph LR
       <h3>Request Chain (per feature)</h3>
       <pre class="mermaid">
 graph TD
-  C1["{{ControllerName}} (new Manager(new EfDal()))"]
+  C1["{{ControllerName}} (constructor-injected)"]
   S1[{{ManagerName}}]
   P1[{{IXDal interface}}]
   A1[{{EfXDal}}]
-  D1[OnlineMasaRezervasyonContext]
+  D1[ReservationDbContext]
   E1[{{EntityName}}]
   C1 --> S1
   S1 --> P1
@@ -140,13 +145,13 @@ graph TD
 
     <section id="data">
       <h2>5. Data Layer</h2>
-      <p><em>No Flyway/EF Core migrations exist in this repo — the SQL Server schema is not visible in source control. Everything below is reverse-engineered from <code>Entity/Concrete</code> classes and <code>OnlineMasaRezervasyonContext.OnModelCreating</code> only.</em></p>
+      <p><em>Schema is defined Code First. <code>DataAccess/Migrations/</code> is the authoritative record — cross-check every column type and constraint against it rather than inferring from C# properties alone.</em></p>
       <details open>
-        <summary>Entities & DbSets</summary>
+        <summary>Entities &amp; tables</summary>
         <table>
-          <thead><tr><th>Entity</th><th>DbSet</th><th>Property</th><th>CLR Type</th><th>OnModelCreating Override</th></tr></thead>
+          <thead><tr><th>Entity</th><th>Table</th><th>Property</th><th>CLR Type</th><th>Constraint / Index / Seed</th></tr></thead>
           <tbody>
-            <tr><td>{{Masa}}</td><td>{{Masalar}}</td><td>{{MasaId}}</td><td>{{int}}</td><td>{{none / column remap, cite line}}</td></tr>
+            <tr><td>{{Table}}</td><td>{{Tables}}</td><td>{{Code}}</td><td>{{string}}</td><td>{{required, max 50, unique index — cite file:line}}</td></tr>
           </tbody>
         </table>
       </details>
@@ -155,46 +160,69 @@ graph TD
         <table>
           <thead><tr><th>DTO</th><th>Fields</th><th>Produced By</th></tr></thead>
           <tbody>
-            <tr><td>{{MasaDTO}}</td><td>{{fields}}</td><td>{{EfMasaDal.GetMasaDto(), file:line}}</td></tr>
+            <tr><td>{{TableDto}}</td><td>{{fields}}</td><td>{{EfTableDal.GetTableDtosAsync(), file:line}}</td></tr>
           </tbody>
         </table>
+      </details>
+      <details>
+        <summary>Reservation overlap model</summary>
+        <p>{{Explain that StartsAt/EndsAt are single DateTime values, that intervals are half-open, and cite the query in EfReservationDal.HasOverlapAsync plus the supporting composite index.}}</p>
       </details>
     </section>
 
     <section id="auth">
       <h2>6. Auth &amp; Wiring Model</h2>
-      <p><strong>{{State plainly: no authentication or authorization exists in this codebase.}}</strong></p>
-      <h3>"Login" Flow (email lookup only, no credential check)</h3>
+      <p>{{State the scheme plainly: JWT access + refresh tokens carried in HttpOnly/Secure/SameSite=Strict cookies, validated by JwtBearer.}}</p>
+      <h3>Sign-in Flow</h3>
       <pre class="mermaid">
 sequenceDiagram
   participant Client
-  participant HomeController
-  participant LoginValidator
-  participant KullaniciManager
-  Client->>HomeController: GET /Home/Login?Eposta=...
-  HomeController->>LoginValidator: Validate(email format + @fmc-ag.com domain)
-  LoginValidator-->>HomeController: valid / invalid
-  HomeController->>KullaniciManager: GetByEmail(eposta)
-  KullaniciManager-->>HomeController: Kullanici or null
-  HomeController-->>Client: Redirect to Profile/Index (found) or Kullanici/KullaniciEkle (not found)
+  participant AccountController
+  participant AuthManager
+  participant Pbkdf2PasswordHasher
+  participant JwtTokenHelper
+  participant AuthCookieManager
+  Client->>AccountController: POST /Account/Login
+  AccountController->>AuthManager: LoginAsync(LoginDto)
+  AuthManager->>Pbkdf2PasswordHasher: Verify(password, hash, salt)
+  Pbkdf2PasswordHasher-->>AuthManager: match / no match
+  AuthManager->>JwtTokenHelper: CreateAccessToken(TokenSubject)
+  JwtTokenHelper-->>AuthManager: AccessToken
+  AuthManager-->>AccountController: AuthTokensDto
+  AccountController->>AuthCookieManager: Write(response, tokens)
+  AccountController-->>Client: 302 with HttpOnly cookies
       </pre>
-      <h3>Controller Wiring Pattern</h3>
-      <p>{{Describe the manual `new Manager(new EfDal())` field-initializer pattern used by every controller, cite 2-3 examples with file:line, and confirm Program.cs registers zero DI services for Business/DataAccess types.}}</p>
+      <h3>Request Validation Path</h3>
+      <pre class="mermaid">
+graph LR
+  R[Request] --> M[JwtRefreshMiddleware]
+  M --> A[UseAuthentication]
+  A --> O1[OnMessageReceived: cookie to token]
+  O1 --> O2[OnTokenValidated: token_version vs database]
+  O2 --> Z[UseAuthorization]
+      </pre>
+      <h3>Revocation Model</h3>
+      <p>{{Describe refresh rotation, reuse detection, and how TokenVersion invalidates access tokens that have not yet expired. Cite AuthManager.RefreshAsync and RevokeAllAsync with file:line.}}</p>
+      <h3>Authorization Map</h3>
+      <table>
+        <thead><tr><th>Controller</th><th>Requirement</th><th>Declared At</th></tr></thead>
+        <tbody>
+          <tr><td>{{TablesController}}</td><td><span class="badge admin">{{Role: Admin}}</span></td><td><code>{{file:line}}</code></td></tr>
+        </tbody>
+      </table>
+      <h3>Dependency Injection</h3>
+      <p>{{Confirm every I*Dal / I*Service pair is registered in ServiceCollectionExtensions, and that no controller or ViewComponent instantiates a dependency with `new`. Cite 2-3 examples with file:line. Report any exception as a finding.}}</p>
     </section>
 
     <section id="dependencies">
       <h2>7. External Dependencies</h2>
+      <p><em>All versions are declared centrally in <code>Directory.Packages.props</code>. A <code>Version</code> attribute on any <code>PackageReference</code> is a finding.</em></p>
       <table>
-        <thead><tr><th>Dependency</th><th>Package</th><th>Version</th><th>Declared In</th><th>Notes</th></tr></thead>
+        <thead><tr><th>Purpose</th><th>Package</th><th>Version</th><th>Referenced By</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td>ORM</td><td>Microsoft.EntityFrameworkCore</td><td>6.0.7</td><td>Core/Entity/DataAccess/Business .csproj</td><td>{{notes}}</td></tr>
-          <tr><td>ORM (SQL Server)</td><td>Microsoft.EntityFrameworkCore.SqlServer</td><td>6.0.7</td><td>same as above</td><td>{{notes}}</td></tr>
-          <tr><td>Validation</td><td>FluentValidation</td><td>11.1.0</td><td>Business.csproj, WebUI.csproj</td><td>{{notes}}</td></tr>
-          <tr><td>Validation (MVC integration)</td><td>FluentValidation.AspNetCore</td><td>11.1.2</td><td>Business.csproj, WebUI.csproj</td><td>{{version mismatch with FluentValidation core — flag}}</td></tr>
-          <tr><td>Scaffolding (dev-only)</td><td>Microsoft.VisualStudio.Web.CodeGeneration.Design</td><td>6.0.8</td><td>WebUI.csproj</td><td>{{notes}}</td></tr>
+          <tr><td>{{ORM}}</td><td>{{Microsoft.EntityFrameworkCore}}</td><td>{{version}}</td><td>{{projects}}</td><td>{{notes}}</td></tr>
         </tbody>
       </table>
-      <p><em>Confirm this list against the 5 .csproj files directly — report any dependency found beyond it rather than assuming the list above is exhaustive for future changes.</em></p>
     </section>
 
     <section id="risks">
@@ -231,7 +259,7 @@ sequenceDiagram
 - No inline `style=""` attributes on content elements; use the stylesheet classes above.
 - Every `<section>` must have a matching `<a href>` in `<nav>`.
 - Severity badges must use exactly the CSS classes `high`, `medium`, or `low`.
-- Auth badges must use the `none` class (this app has no authentication — don't invent `public`/`protected` distinctions that don't exist).
+- Auth badges must use `none` (anonymous), `authed` (authenticated), `admin` (role-restricted) or `policy` (resource policy). Never report an action as unprotected without confirming both class-level and action-level attributes.
 - `lang` attribute on `<html>` is required.
 
 ---
@@ -239,16 +267,22 @@ sequenceDiagram
 ## Syntax Rules
 
 ### Rule 1 — Route Accuracy
-There is no attribute routing in this codebase. Always derive the route from the single convention route in `Program.cs` (`{controller=Home}/{action=Index}/{id?}`) combined with the controller's class name (minus the `Controller` suffix) and the action method name. Example: `MasaController.MasaEkle()` → route is `/Masa/MasaEkle`. Never invent a `[Route]`-style path that isn't backed by an actual attribute.
+There is no attribute routing in this codebase. Always derive the route from the single convention route in `Program.cs` (`{controller=Home}/{action=Index}/{id?}`) combined with the controller's class name (minus the `Controller` suffix) and the action method name. Example: `TablesController.Create()` → `/Tables/Create`. Never invent a `[Route]`-style path that isn't backed by an actual attribute.
 
 ### Rule 2 — Model/DTO Names
-Use the simple class name only (no namespace prefix) in tables. If the action takes no bound parameter, write `—`. If the action binds a primitive (`int id`, `string Eposta`), name the parameter directly rather than writing a type name.
+Use the simple class name only (no namespace prefix) in tables. If the action takes no bound parameter, write `—`. If the action binds primitives (`int id`, `int statusId`), name the parameters directly rather than writing a type name.
 
 ### Rule 3 — Evidence Citations
-All `Confirmed` findings must cite `ClassName.cs:lineNumber`. All `Inferred` findings must state the basis, e.g. `Inferred from the absence of an [Authorize] attribute across all files in WebUI/Controllers`. Never cite a file you have not read.
+All `Confirmed` findings must cite `ClassName.cs:lineNumber`. All `Inferred` findings must state the basis, e.g. `Inferred from the absence of any workflow file under .github/`. Never cite a file you have not read.
 
 ### Rule 4 — Mermaid Diagram Node Names
 Use the actual C# class simple name (no namespace). Do not invent node names that don't exist in the codebase. If a manager has no further dependency, omit the arrow rather than adding a placeholder node.
+
+### Rule 5 — Effective Authorization
+Never report an action's auth requirement from a single attribute in isolation. Resolve class-level and action-level attributes together: `[AllowAnonymous]` on a class defeats `[Authorize]` on its actions (analyzer ASP0026), and `[Authorize(Roles = ...)]` on a class applies to every action that does not opt out. State the resulting effective requirement.
+
+### Rule 6 — Secrets Never Appear
+Report configuration keys by name only (`Jwt:SigningKey`, `ConnectionStrings:SqlServer`, `Seed:AdminPassword`). Never copy a value, even from a local `.env` or User Secrets store, into an output file. The same applies to `User.PasswordHash`, `User.PasswordSalt` and any token value.
 
 ---
 
@@ -262,13 +296,15 @@ After generating each output file, verify every item before marking the step com
 4. **No placeholder text** — no `{{PLACEHOLDER}}` strings remain in either output file
 5. **No empty sections** — every section contains substantive content, not just a heading
 6. **No empty tables** — every table has at least one data row
-7. **Controller coverage** — the controller/action table contains at least one row per action method scanned in Step 2, across all 10 controllers
+7. **Controller coverage** — the controller/action table contains at least one row per action method scanned in Step 2, across all controllers
 8. **Minimum findings** — Risk Matrix contains at least 8 rows with `Confirmed` or `Inferred` tags
 9. **Evidence cited** — every `Confirmed` finding cites a `file.cs:line`; every `Inferred` finding states its basis
 10. **Ratings consistent** — all Impact and Remediation Effort values are exactly `High`, `Medium`, or `Low`
-11. **Mermaid correctness** — all node names in the dependency graphs match real class names found in Step 3; diagrams use `<pre class="mermaid">` in HTML
+11. **Mermaid correctness** — all node names in the diagrams match real class names found in Steps 3 and 5; diagrams use `<pre class="mermaid">` in HTML
 12. **Nav completeness** — every `<section id="…">` in the HTML has a matching `<a href="#…">` in `<nav>`
-13. **Auth section is honest** — the Auth & Wiring Model section explicitly states there is no authentication, rather than presenting a role/permission model that doesn't exist
+13. **Auth section is complete** — the Auth & Wiring Model section covers password verification, token issuance, cookie transport, silent refresh, rotation, reuse detection and token-version revocation, and the authorization map lists every controller
+14. **Data layer cross-checked** — every entity's constraints were verified against `DataAccess/Migrations/`, not inferred from C# properties alone
+15. **No secrets** — no configuration value, password hash, salt or token appears anywhere in either file
 
 If any check fails, correct the file via targeted edits or full regeneration, then rerun all checklist items. The file is valid only when every check passes.
 
@@ -293,8 +329,7 @@ If any check fails, correct the file via targeted edits or full regeneration, th
 ## 2. Tech Stack
 | Component | Version | Notes |
 |---|---|---|
-| .NET | {{version}} | {{at/below baseline}} |
-| ASP.NET Core MVC | {{version}} | {{notes}} |
+| .NET | {{version}} | {{source}} |
 | Entity Framework Core | {{version}} | {{notes}} |
 | … | … | … |
 
@@ -303,16 +338,16 @@ If any check fails, correct the file via targeted edits or full regeneration, th
 ## 3. Controller/Action Inventory
 
 ### Controllers (`WebUI/Controllers`)
-| Verb | Route | Handler | Auth | Bound Model | Returns |
-|---|---|---|---|---|---|
-| {{GET}} | {{/Controller/Action/{id?}}} | {{Class#Action}} | None | {{Entity/DTO or —}} | {{View / RedirectToAction / Json}} |
+| Verb | Route | Handler | Auth | Anti-forgery | Bound Model | Returns |
+|---|---|---|---|---|---|---|
+| {{GET}} | {{/Controller/Action/{id?}}} | {{Class#Action}} | {{effective requirement}} | {{yes/n-a}} | {{DTO or —}} | {{View / RedirectToAction / Json}} |
 
-> Routing is convention-based from Program.cs's single route (`{controller=Home}/{action=Index}/{id?}`) — no attribute routing exists. Auth is "None" for every action; this app has no authentication.
+> Routing is convention-based from Program.cs's single route (`{controller=Home}/{action=Index}/{id?}`) — no attribute routing exists. The Auth column states the effective requirement after resolving class- and action-level attributes together.
 
 ---
 
 ## 4. Service & Layer Catalogue
-| Manager | Responsibility | Dal Interface Used | Instantiated By | Ef*Dal Implementation |
+| Manager | Responsibility | Dal Interface(s) Injected | Consumed By | Ef*Dal Implementation |
 |---|---|---|---|---|
 | {{XManager}} | {{one sentence}} | {{IXDal}} | {{ControllerName(s)}} | {{EfXDal}} |
 
@@ -323,45 +358,60 @@ Core → Entity → DataAccess → Business → WebUI
 
 ### Request Chain (per feature)
 ```
-controller (new Manager(new EfDal())) → manager → *Dal interface → Ef*Dal → OnlineMasaRezervasyonContext → entity
+controller (constructor-injected) → manager → *Dal interface → Ef*Dal → ReservationDbContext → entity
 ```
 
 ---
 
 ## 5. Data Layer
 
-> No Flyway/EF Core migrations exist in this repo — everything below is reverse-engineered from `Entity/Concrete` and `OnlineMasaRezervasyonContext.OnModelCreating` only.
+> Schema is Code First; `DataAccess/Migrations/` is the authoritative record.
 
-### Entities & DbSets
-| Entity | DbSet | Property | CLR Type | OnModelCreating Override |
+### Entities & tables
+| Entity | Table | Property | CLR Type | Constraint / Index / Seed |
 |---|---|---|---|---|
-| {{Masa}} | {{Masalar}} | {{MasaId}} | {{int}} | {{none / remap, cite line}} |
+| {{Table}} | {{Tables}} | {{Code}} | {{string}} | {{required, max 50, unique — file:line}} |
 
 ### Read DTOs (Entity/DTOs) & their source queries
 | DTO | Fields | Produced By |
 |---|---|---|
-| {{MasaDTO}} | {{fields}} | {{EfMasaDal.GetMasaDto(), file:line}} |
+| {{TableDto}} | {{fields}} | {{EfTableDal.GetTableDtosAsync(), file:line}} |
+
+### Reservation overlap model
+[Explain the single-DateTime StartsAt/EndsAt design, half-open intervals, the query and the supporting index.]
 
 ---
 
 ## 6. Auth & Wiring Model
 
-**[State plainly: no authentication or authorization exists in this codebase.]**
+**[State the scheme plainly: JWT access + refresh in HttpOnly cookies, validated by JwtBearer.]**
 
-### "Login" Flow (email lookup only, no credential check)
-[Describe HomeController.Login → LoginValidator → KullaniciManager.GetByEmail, citing file:line. Make clear no password is checked.]
+### Sign-in flow
+[AccountController.Login → AuthManager.LoginAsync → Pbkdf2PasswordHasher.Verify → JwtTokenHelper → AuthCookieManager, citing file:line.]
 
-### Controller Wiring Pattern
-[Describe the manual `new Manager(new EfDal())` pattern with 2-3 file:line examples, and confirm Program.cs has zero Business/DataAccess DI registrations.]
+### Request validation path
+[JwtRefreshMiddleware → UseAuthentication → OnMessageReceived → OnTokenValidated, citing file:line. Note the middleware ordering requirement.]
+
+### Revocation model
+[Refresh rotation, reuse detection, TokenVersion invalidation of unexpired access tokens.]
+
+### Authorization map
+| Controller | Requirement | Declared At |
+|---|---|---|
+| {{TablesController}} | {{Role: Admin}} | `{{file:line}}` |
+
+### Dependency injection
+[Confirm all registrations and the absence of `new` wiring, with 2-3 file:line examples.]
 
 ---
 
 ## 7. External Dependencies
-| Dependency | Package | Version | Declared In | Notes |
+| Purpose | Package | Version | Referenced By | Notes |
 |---|---|---|---|---|
-| ORM | Microsoft.EntityFrameworkCore | 6.0.7 | Core/Entity/DataAccess/Business .csproj | {{notes}} |
-| Validation | FluentValidation | 11.1.0 | Business.csproj, WebUI.csproj | {{notes}} |
+| ORM | Microsoft.EntityFrameworkCore | {{version}} | Core, DataAccess | {{notes}} |
 | … | … | … | … | … |
+
+> All versions are declared in `Directory.Packages.props`; a `Version` attribute on a `PackageReference` is a finding.
 
 ---
 

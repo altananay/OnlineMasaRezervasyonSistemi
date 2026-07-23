@@ -1,53 +1,83 @@
-﻿@model Entity.Concrete.Kullanici
-
+@model List<ReservationDto>
 @{
-    Layout = null;
+    ViewData["Title"] = T("Dashboard_Title");
+    var upcoming = Model.Where(r => r.EndsAt >= DateTime.Now && r.StatusId != Status.Cancelled)
+                        .OrderBy(r => r.StartsAt)
+                        .Take(5)
+                        .ToList();
 }
 
-<!DOCTYPE html>
+<h2 class="h5 mb-3">@T("Dashboard_Welcome", User.GetDisplayName())</h2>
 
-<html>
-<head>
-    <link rel="stylesheet" href="~/lib//bootstrap/dist/css/bootstrap.min.css">
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg bg-light">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">Online Masa Rezervasyon Sistemi</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarText">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="@Url.Action("KullaniciEkle", "Kullanici")">Kayıt Ol</a>
-                    </li>
-                </ul>
-                <a href="#" style="text-decoration: none">Giriş Yap</a>
-                <a href="#" style="margin-left: 20px; text-decoration: none">Çıkış Yap</a>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-body-secondary small">@T("Dashboard_Total")</div>
+                <div class="fs-3 fw-semibold">@Model.Count</div>
             </div>
         </div>
-    </nav>
-    <div class="container">
-        <form action="/Home/Login/" method="post">
-           
-
-            <div class="row justify-content-center mt-5">
-                <div class="col-6 mt-6">
-                    <div class="mb-3">
-                        <label class="form-label">Email address</label>
-                         @Html.TextBoxFor(k => k.Eposta, new {@class = "form-control" })
-                         @Html.ValidationMessageFor(k => k.Eposta, "", new {@class = "text-danger" })
-                    </div>
-                </div>
-            </div>
-            <div class="row justify-content-center">
-                <div class="col-6">
-                    <button type="submit" class="btn btn-primary">Giriş Yap</button>
-                </div>
-            </div>
-        </form>
     </div>
-</body>
-</html>
+    <div class="col-6 col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-body-secondary small">@T("Dashboard_Active")</div>
+                <div class="fs-3 fw-semibold">@upcoming.Count</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column justify-content-center gap-2">
+                <a class="btn btn-primary" asp-controller="Reservations" asp-action="Create">
+                    <i class="bi bi-plus-lg me-1"></i>@T("Reservation_New")
+                </a>
+                <a class="btn btn-outline-secondary" asp-controller="Calendar" asp-action="Index">
+                    <i class="bi bi-calendar3 me-1"></i>@T("Nav_Calendar")
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
 
+<div class="card">
+    <div class="card-header">@T("Dashboard_Upcoming")</div>
+    <div class="card-body p-0">
+        @if (upcoming.Count == 0)
+        {
+            <p class="text-body-secondary small m-3 mb-3">@T("Reservation_Empty")</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">@T("Reservation_Office")</th>
+                            <th scope="col">@T("Reservation_Table")</th>
+                            <th scope="col">@T("Reservation_Start")</th>
+                            <th scope="col">@T("Reservation_End")</th>
+                            <th scope="col">@T("Common_Status")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (ReservationDto item in upcoming)
+                        {
+                            <tr>
+                                <td>@item.OfficeName</td>
+                                <td>@item.TableName</td>
+                                <td>@item.StartsAt.ToString("g")</td>
+                                <td>@item.EndsAt.ToString("g")</td>
+                                <td>
+                                    <span class="badge text-bg-@StatusColor(item.StatusId)">
+                                        @StatusName(item.StatusName)
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

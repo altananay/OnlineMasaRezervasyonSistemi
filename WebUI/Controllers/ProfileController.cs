@@ -1,60 +1,72 @@
-﻿using Business.Concrete;
-using Business.ValidationRules;
-using DataAccess.Concrete.EntityFramework;
+using Business.Abstract;
 using Entity.Concrete;
-using FluentValidation.Results;
+using Entity.DTOs;
+using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WebUI.Extensions;
 
 namespace WebUI.Controllers
 {
-    public class ProfileController : Controller
+    [Authorize]
+    public class ProfileController : AppController
     {
-        KullaniciManager kullaniciManager = new KullaniciManager(new EfKullaniciDal());
-        KullaniciValidator kullaniciValidator = new KullaniciValidator();
-        RandevuKayitManager randevuKayitManager = new RandevuKayitManager(new EfRandevuKayitDal());
+        private readonly IUserService _userService;
+        private readonly IReservationService _reservationService;
+        private readonly IValidator<User> _userValidator;
 
-        public IActionResult Index(Kullanici kullanici)
+        public ProfileController(
+            IUserService userService,
+            IReservationService reservationService,
+            IValidator<User> userValidator)
         {
-            var values = kullaniciManager.GetKullaniciDtoById(kullanici.KullaniciId);
-            return View(values);
+            _userService = userService;
+            _reservationService = reservationService;
+            _userValidator = userValidator;
         }
 
-        public IActionResult RandevuDurumGuncelle(int RandevuId, int durumId)
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            var values = randevuKayitManager.GetById(RandevuId);
-            values.DurumId = durumId;
-            randevuKayitManager.Update(values);
-            var values2 = kullaniciManager.GetById(values.KullaniciId);
-            return RedirectToAction("Index", values2);
-        }
-        
-        public IActionResult KullaniciGuncelle(int id)
-        {
-            var values = kullaniciManager.GetById(id);
-            return View(values);
+            int userId = User.GetRequiredUserId();
+
+            UserDto profile = await _userService.GetUserDtoByIdAsync(userId, cancellationToken);
+            ViewBag.Reservations = await _reservationService.GetByUserAsync(userId, cancellationToken);
+
+            return View(profile);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(CancellationToken cancellationToken)
+        {
+            // Always the signed-in user's own record — the id is never taken from the URL.
+            User user = await _userService.GetByIdAsync(User.GetRequiredUserId(), cancellationToken);
+
+            return View(user);
+        }
 
         [HttpPost]
-        public IActionResult KullaniciGuncelle(Kullanici kullanici)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(User model, CancellationToken cancellationToken)
         {
-            ValidationResult validationResult = kullaniciValidator.Validate(kullanici);
-            if (validationResult.IsValid)
+            User current = await _userService.GetByIdAsync(User.GetRequiredUserId(), cancellationToken);
+
+            // Only the profile fields are writable; role, activation state and password
+            // material stay as stored so a crafted form cannot escalate privileges.
+            current.FirstName = model.FirstName;
+            current.LastName = model.LastName;
+            current.PhoneNumber = model.PhoneNumber;
+            current.JobTitle = model.JobTitle;
+            current.DepartmentId = model.DepartmentId;
+
+            if (!await ValidateAsync(_userValidator, current, cancellationToken))
             {
-                kullanici.YetkiId = 2;
-                kullanici.Aktif = true;
-                kullaniciManager.Update(kullanici);
-                var values = kullaniciManager.GetKullaniciDtoById(kullanici.KullaniciId);
-                return RedirectToAction("Index", values);
+                return View(current);
             }
-            else
-            {
-                foreach (var item in validationResult.Errors)
-                {
-                    ModelState.AddModelError(item.PropertyName, item.ErrorMessage);
-                }
-            }
-            return View();
+
+            await _userService.UpdateAsync(current, cancellationToken);
+            Notify("Profil bilgileriniz güncellendi.");
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

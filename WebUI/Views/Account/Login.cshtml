@@ -1,0 +1,30 @@
+@model LoginDto
+@{
+    ViewData["Title"] = T("Auth_SignIn");
+    Layout = "_AuthLayout";
+}
+
+<h2 class="h5 mb-3">@T("Auth_SignInTitle")</h2>
+
+<form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
+    <partial name="_ValidationSummary" />
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">@T("Auth_Email")</label>
+        <input asp-for="Email" class="form-control" type="email" autocomplete="username" autofocus />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label">@T("Auth_Password")</label>
+        <input asp-for="Password" class="form-control" type="password" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">@T("Auth_SignIn")</button>
+</form>
+
+<p class="text-center text-body-secondary small mt-3 mb-0">
+    @T("Auth_NoAccount")
+    <a asp-action="Register">@T("Auth_Register")</a>
+</p>

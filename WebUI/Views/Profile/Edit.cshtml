@@ -1,0 +1,44 @@
+@model User
+@{
+    ViewData["Title"] = T("Profile_Edit");
+}
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Edit" method="post" novalidate>
+            <partial name="_ValidationSummary" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="FirstName" class="form-label">@T("Auth_FirstName")</label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="LastName" class="form-label">@T("Auth_LastName")</label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label">@T("Auth_Phone")</label>
+                    <input asp-for="PhoneNumber" class="form-control" type="tel" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="JobTitle" class="form-label">@T("Auth_JobTitle")</label>
+                    <input asp-for="JobTitle" class="form-control" />
+                    <span asp-validation-for="JobTitle" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DepartmentId" class="form-label">@T("Auth_Department")</label>
+                    @await Component.InvokeAsync("DepartmentList", new { selectedId = Model.DepartmentId })
+                    <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">@T("Common_Save")</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">@T("Common_Cancel")</a>
+            </div>
+        </form>
+    </div>
+</div>

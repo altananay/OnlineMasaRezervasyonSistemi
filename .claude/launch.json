@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "webui",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "WebUI", "--launch-profile", "WebUI"],
+      "port": 7232,
+      "url": "https://localhost:7232"
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+@using System.Globalization
+@{
+    ViewData["Title"] = T("Calendar_Title");
+    var offices = ViewBag.Offices as List<Office> ?? [];
+    string locale = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <select id="office-filter" class="form-select form-select-sm" style="width: auto"
+            aria-label="@T("Calendar_Office")">
+        <option value="">@T("Calendar_AllOffices")</option>
+        @foreach (Office office in offices)
+        {
+            <option value="@office.Id">@office.Name</option>
+        }
+    </select>
+
+    <div class="form-check form-switch ms-1">
+        <input class="form-check-input" type="checkbox" id="only-mine" />
+        <label class="form-check-label small" for="only-mine">@T("Calendar_OnlyMine")</label>
+    </div>
+
+    <a class="btn btn-primary btn-sm ms-auto" asp-controller="Reservations" asp-action="Create">
+        <i class="bi bi-plus-lg me-1"></i>@T("Calendar_NewReservation")
+    </a>
+</div>
+
+<div class="mrs-calendar">
+    <div id="calendar"></div>
+</div>
+
+<div class="modal fade" id="event-modal" tabindex="-1" aria-hidden="true" aria-labelledby="event-modal-title">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h6" id="event-modal-title">@T("Calendar_Details")</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                        aria-label="@T("Calendar_Close")"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-4">@T("Calendar_Table")</dt>
+                    <dd class="col-8" data-field="table"></dd>
+                    <dt class="col-4">@T("Calendar_Office")</dt>
+                    <dd class="col-8" data-field="office"></dd>
+                    <dt class="col-4">@T("Calendar_Time")</dt>
+                    <dd class="col-8" data-field="time"></dd>
+                    <dt class="col-4">@T("Calendar_Owner")</dt>
+                    <dd class="col-8" data-field="owner"></dd>
+                    <dt class="col-4">@T("Common_Status")</dt>
+                    <dd class="col-8" data-field="status"></dd>
+                    <dt class="col-4">@T("Calendar_Description")</dt>
+                    <dd class="col-8" data-field="description"></dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+                    @T("Calendar_Close")
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/vendor/fullcalendar/index.global.min.js"></script>
+    <script>
+        (function () {
+            const el = document.getElementById('calendar');
+            const officeFilter = document.getElementById('office-filter');
+            const onlyMine = document.getElementById('only-mine');
+            const modalEl = document.getElementById('event-modal');
+            const modal = new bootstrap.Modal(modalEl);
+
+            const eventsUrl = @Html.Raw(Json.Serialize(Url.Action("Events", "Calendar")));
+            const createUrl = @Html.Raw(Json.Serialize(Url.Action("Create", "Reservations")));
+
+            const labels = {
+                today: @Html.Raw(Json.Serialize(T("Calendar_Today"))),
+                week: @Html.Raw(Json.Serialize(T("Calendar_Week"))),
+                day: @Html.Raw(Json.Serialize(T("Calendar_Day"))),
+                month: @Html.Raw(Json.Serialize(T("Calendar_Month")))
+            };
+
+            const statusNames = @Html.Raw(Json.Serialize(new Dictionary<int, string>
+            {
+                [Status.Pending] = StatusName("Pending"),
+                [Status.Approved] = StatusName("Approved"),
+                [Status.Cancelled] = StatusName("Cancelled"),
+                [Status.Completed] = StatusName("Completed")
+            }));
+
+            const timeFormat = new Intl.DateTimeFormat(@Html.Raw(Json.Serialize(locale)), {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            });
+
+            function toLocalIso(date) {
+                const pad = (n) => String(n).padStart(2, '0');
+                return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+                    + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+            }
+
+            const calendar = new FullCalendar.Calendar(el, {
+                initialView: 'timeGridWeek',
+                locale: @Html.Raw(Json.Serialize(locale)),
+                firstDay: 1,
+                height: 'auto',
+                nowIndicator: true,
+                allDaySlot: false,
+                slotDuration: '00:30:00',
+                slotMinTime: '07:00:00',
+                slotMaxTime: '21:00:00',
+                scrollTime: '08:00:00',
+                expandRows: true,
+                selectable: true,
+                selectMirror: true,
+                dayMaxEvents: true,
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'timeGridDay,timeGridWeek,dayGridMonth'
+                },
+                buttonText: {
+                    today: labels.today,
+                    month: labels.month,
+                    week: labels.week,
+                    day: labels.day
+                },
+                // Teams shows "23 Perşembe" in the column header.
+                dayHeaderContent: (arg) => {
+                    if (arg.view.type === 'dayGridMonth') {
+                        return arg.text;
+                    }
+                    const weekday = arg.date.toLocaleDateString(
+                        @Html.Raw(Json.Serialize(locale)), { weekday: 'long' });
+                    return { html: '<span class="fs-5 me-1">' + arg.date.getDate() + '</span>'
+                        + '<span class="small">' + weekday + '</span>' };
+                },
+                events: (info, success, failure) => {
+                    const params = new URLSearchParams({
+                        start: toLocalIso(info.start),
+                        end: toLocalIso(info.end),
+                        onlyMine: onlyMine.checked
+                    });
+
+                    if (officeFilter.value) {
+                        params.set('officeId', officeFilter.value);
+                    }
+
+                    fetch(eventsUrl + '?' + params, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then((response) => {
+                            if (!response.ok) {
+                                throw new Error('HTTP ' + response.status);
+                            }
+                            return response.json();
+                        })
+                        .then(success)
+                        .catch(failure);
+                },
+                eventClassNames: (arg) => {
+                    const classes = [];
+                    if (!arg.event.extendedProps.isOwn) {
+                        classes.push('fc-event-foreign');
+                    }
+                    if (arg.event.extendedProps.statusId === @Status.Cancelled) {
+                        classes.push('fc-event-cancelled');
+                    }
+                    return classes;
+                },
+                eventClick: (arg) => {
+                    const props = arg.event.extendedProps;
+                    const set = (field, value) => {
+                        modalEl.querySelector('[data-field="' + field + '"]').textContent = value || '—';
+                    };
+
+                    set('table', props.tableName);
+                    set('office', props.officeName);
+                    set('owner', props.owner);
+                    set('status', statusNames[props.statusId] || props.statusName);
+                    set('description', props.description);
+                    set('time', arg.event.start && arg.event.end
+                        ? timeFormat.format(arg.event.start) + ' – ' + timeFormat.format(arg.event.end)
+                        : '');
+
+                    modal.show();
+                },
+                // Dragging an empty range opens the form pre-filled with that slot.
+                select: (arg) => {
+                    const params = new URLSearchParams({
+                        startsAt: toLocalIso(arg.start),
+                        endsAt: toLocalIso(arg.end)
+                    });
+                    window.location.href = createUrl + '?' + params;
+                }
+            });
+
+            calendar.render();
+
+            officeFilter.addEventListener('change', () => calendar.refetchEvents());
+            onlyMine.addEventListener('change', () => calendar.refetchEvents());
+        })();
+    </script>
+}

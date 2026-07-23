@@ -1,0 +1,66 @@
+@model List<ReservationDto>
+@{
+    ViewData["Title"] = T("Reservation_Mine");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 mb-0">@T("Reservation_Mine")</h2>
+    <a class="btn btn-primary btn-sm" asp-action="Create">
+        <i class="bi bi-plus-lg me-1"></i>@T("Reservation_New")
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        @if (Model.Count == 0)
+        {
+            <p class="text-body-secondary small m-3">@T("Reservation_Empty")</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">@T("Reservation_Office")</th>
+                            <th scope="col">@T("Reservation_Table")</th>
+                            <th scope="col">@T("Reservation_Start")</th>
+                            <th scope="col">@T("Reservation_End")</th>
+                            <th scope="col">@T("Reservation_ParticipantCount")</th>
+                            <th scope="col">@T("Common_Status")</th>
+                            <th scope="col" class="text-end">@T("Common_Actions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (ReservationDto item in Model)
+                        {
+                            <tr>
+                                <td>@item.OfficeName</td>
+                                <td>@item.TableName</td>
+                                <td>@item.StartsAt.ToString("g")</td>
+                                <td>@item.EndsAt.ToString("g")</td>
+                                <td>@item.ParticipantCount</td>
+                                <td>
+                                    <span class="badge text-bg-@StatusColor(item.StatusId)">
+                                        @StatusName(item.StatusName)
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    @if (item.StatusId != Status.Cancelled && item.StatusId != Status.Completed)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post"
+                                              class="d-inline" data-mrs-confirm="@T("Reservation_ConfirmCancel")">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-x-lg me-1"></i>@T("Common_Cancel")
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

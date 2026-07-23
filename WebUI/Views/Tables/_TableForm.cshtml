@@ -1,0 +1,43 @@
+@model Table
+@{
+    // Create and Edit post to their own action but share this markup.
+    string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Create";
+}
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="@action" method="post" novalidate>
+            <partial name="_ValidationSummary" />
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="IsActive" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="OfficeId" class="form-label">@T("Table_Office")</label>
+                    @await Component.InvokeAsync("OfficeList", new { selectedId = Model.OfficeId })
+                    <span asp-validation-for="OfficeId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label">@T("Table_Name")</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Code" class="form-label">@T("Table_Code")</label>
+                    <input asp-for="Code" class="form-control" />
+                    <span asp-validation-for="Code" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Capacity" class="form-label">@T("Table_Capacity")</label>
+                    <input asp-for="Capacity" class="form-control" type="number" min="1" max="100" />
+                    <span asp-validation-for="Capacity" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">@T("Common_Save")</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">@T("Common_Cancel")</a>
+            </div>
+        </form>
+    </div>
+</div>

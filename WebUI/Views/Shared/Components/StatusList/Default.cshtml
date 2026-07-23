@@ -1,0 +1,11 @@
+@model List<Status>
+@{
+    int? selectedId = ViewBag.SelectedId as int?;
+}
+
+<select name="statusId" class="form-select form-select-sm">
+    @foreach (Status status in Model)
+    {
+        <option value="@status.Id" selected="@(selectedId == status.Id)">@StatusName(status.Name)</option>
+    }
+</select>
