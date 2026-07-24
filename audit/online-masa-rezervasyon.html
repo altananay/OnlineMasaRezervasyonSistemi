@@ -53,7 +53,7 @@
 
   <main>
     <h1>OnlineMasaRezervasyonSistemi — Application Audit</h1>
-    <p><strong>Project:</strong> OnlineMasaRezervasyonSistemi &nbsp;|&nbsp; <strong>Generated:</strong> 2026-07-23</p>
+    <p><strong>Project:</strong> OnlineMasaRezervasyonSistemi &nbsp;|&nbsp; <strong>Generated:</strong> 2026-07-23 &nbsp;·&nbsp; <strong>Revised:</strong> 2026-07-24 (findings 1–4 and 6 remediated)</p>
 
     <section id="summary">
       <h2>1. Executive Summary</h2>
@@ -68,8 +68,9 @@
         <strong>Low-to-Medium</strong>: no committed secrets, no injection-prone SQL, no missing anti-forgery.
       </p>
       <p>
-        Three findings were identified as priorities. <strong>All three have since been fixed, tested and
-        re-verified live</strong> — see the Remediation block and the ✅ rows in the Risk Matrix.
+        Five findings (1–4 and 6) have been <strong>fixed, tested and re-verified live</strong> across two remediation
+        passes — see the Remediation block and the ✅ rows in the Risk Matrix. The test suite grew from 144 to
+        <strong>208, all passing</strong>. The three original priorities:
       </p>
       <ol>
         <li>
@@ -90,9 +91,14 @@
         <li>
           ✅ <strong>Concrete test gaps</strong> — <code>TableManager</code>, <code>UserManager</code>,
           <code>StatusManager</code> and three of four custom-query DALs were untested. <strong>Fixed</strong> by adding
-          43 tests (suite grew from 144 to <strong>187, all passing</strong>).
+          tests across both passes.
         </li>
       </ol>
+      <p>
+        A second pass then closed <strong>finding 4</strong> (admin CRUD now binds request DTOs, so password material
+        and <code>IsActive</code> are off the model-binding surface) and <strong>finding 6</strong> (the last active
+        administrator can no longer be demoted or deactivated). Both were re-verified against a running instance.
+      </p>
     </section>
 
     <section id="stack">
@@ -152,9 +158,9 @@
           <tr><td>GET</td><td><code>/Departments/Index</code></td><td>DepartmentsController#Index</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
           <tr><td>GET</td><td><code>/Departments/Inactive</code></td><td>DepartmentsController#Inactive</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
           <tr><td>GET</td><td><code>/Departments/Create</code></td><td>DepartmentsController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
-          <tr><td>POST</td><td><code>/Departments/Create</code></td><td>DepartmentsController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Department</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Departments/Create</code></td><td>DepartmentsController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>DepartmentRequestDto</td><td>View / RedirectToAction</td></tr>
           <tr><td>GET</td><td><code>/Departments/Edit/{id}</code></td><td>DepartmentsController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>id</td><td>View</td></tr>
-          <tr><td>POST</td><td><code>/Departments/Edit</code></td><td>DepartmentsController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Department</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Departments/Edit</code></td><td>DepartmentsController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>DepartmentRequestDto</td><td>View / RedirectToAction</td></tr>
           <tr><td>POST</td><td><code>/Departments/Delete/{id}</code></td><td>DepartmentsController#Delete</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
           <tr><td>POST</td><td><code>/Departments/Restore/{id}</code></td><td>DepartmentsController#Restore</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
           <tr><td>GET</td><td><code>/Home/Index</code></td><td>HomeController#Index</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>—</td><td>View</td></tr>
@@ -162,14 +168,14 @@
           <tr><td>GET</td><td><code>/Offices/Index</code></td><td>OfficesController#Index</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
           <tr><td>GET</td><td><code>/Offices/Inactive</code></td><td>OfficesController#Inactive</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
           <tr><td>GET</td><td><code>/Offices/Create</code></td><td>OfficesController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
-          <tr><td>POST</td><td><code>/Offices/Create</code></td><td>OfficesController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Office</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Offices/Create</code></td><td>OfficesController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>OfficeRequestDto</td><td>View / RedirectToAction</td></tr>
           <tr><td>GET</td><td><code>/Offices/Edit/{id}</code></td><td>OfficesController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>id</td><td>View</td></tr>
-          <tr><td>POST</td><td><code>/Offices/Edit</code></td><td>OfficesController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Office</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Offices/Edit</code></td><td>OfficesController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>OfficeRequestDto</td><td>View / RedirectToAction</td></tr>
           <tr><td>POST</td><td><code>/Offices/Delete/{id}</code></td><td>OfficesController#Delete</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
           <tr><td>POST</td><td><code>/Offices/Restore/{id}</code></td><td>OfficesController#Restore</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
           <tr><td>GET</td><td><code>/Profile/Index</code></td><td>ProfileController#Index</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>—</td><td>View</td></tr>
           <tr><td>GET</td><td><code>/Profile/Edit</code></td><td>ProfileController#Edit</td><td><span class="badge authed">Authenticated (self)</span></td><td>n/a</td><td>—</td><td>View</td></tr>
-          <tr><td>POST</td><td><code>/Profile/Edit</code></td><td>ProfileController#Edit</td><td><span class="badge authed">Authenticated (self)</span></td><td>yes</td><td>User</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Profile/Edit</code></td><td>ProfileController#Edit</td><td><span class="badge authed">Authenticated (self)</span></td><td>yes</td><td>ProfileEditRequestDto</td><td>View / RedirectToAction</td></tr>
           <tr><td>GET</td><td><code>/Reservations/Index</code></td><td>ReservationsController#Index</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>—</td><td>View</td></tr>
           <tr><td>GET</td><td><code>/Reservations/Create</code></td><td>ReservationsController#Create</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>startsAt, endsAt</td><td>View</td></tr>
           <tr><td>POST</td><td><code>/Reservations/Create</code></td><td>ReservationsController#Create</td><td><span class="badge authed">Authenticated</span></td><td>yes</td><td>ReservationRequestDto</td><td>View / RedirectToAction</td></tr>
@@ -179,15 +185,15 @@
           <tr><td>GET</td><td><code>/Tables/Index</code></td><td>TablesController#Index</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
           <tr><td>GET</td><td><code>/Tables/Inactive</code></td><td>TablesController#Inactive</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
           <tr><td>GET</td><td><code>/Tables/Create</code></td><td>TablesController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
-          <tr><td>POST</td><td><code>/Tables/Create</code></td><td>TablesController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Table</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Tables/Create</code></td><td>TablesController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>TableRequestDto</td><td>View / RedirectToAction</td></tr>
           <tr><td>GET</td><td><code>/Tables/Edit/{id}</code></td><td>TablesController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>id</td><td>View</td></tr>
-          <tr><td>POST</td><td><code>/Tables/Edit</code></td><td>TablesController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Table</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Tables/Edit</code></td><td>TablesController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>TableRequestDto</td><td>View / RedirectToAction</td></tr>
           <tr><td>POST</td><td><code>/Tables/Delete/{id}</code></td><td>TablesController#Delete</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
           <tr><td>POST</td><td><code>/Tables/Restore/{id}</code></td><td>TablesController#Restore</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
           <tr><td>GET</td><td><code>/Users/Index</code></td><td>UsersController#Index</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
           <tr><td>GET</td><td><code>/Users/Inactive</code></td><td>UsersController#Inactive</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
           <tr><td>GET</td><td><code>/Users/Edit/{id}</code></td><td>UsersController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>id</td><td>View</td></tr>
-          <tr><td>POST</td><td><code>/Users/Edit</code></td><td>UsersController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>User</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Users/Edit</code></td><td>UsersController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>UserEditRequestDto</td><td>View / RedirectToAction</td></tr>
           <tr><td>POST</td><td><code>/Users/Delete/{id}</code></td><td>UsersController#Delete</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
           <tr><td>POST</td><td><code>/Users/Restore/{id}</code></td><td>UsersController#Restore</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
         </tbody>
@@ -222,7 +228,7 @@
           <tr><td>OfficeManager</td><td>Office CRUD; adds nothing beyond the generic base</td><td>IOfficeDal</td><td>OfficesController, OfficeListViewComponent, CalendarController</td><td>EfOfficeDal</td></tr>
           <tr><td>DepartmentManager</td><td>Department CRUD; adds nothing beyond the generic base</td><td>IDepartmentDal</td><td>DepartmentsController, DepartmentListViewComponent</td><td>EfDepartmentDal</td></tr>
           <tr><td>TableManager</td><td>Table CRUD plus office-scoped lookup and DTO projections</td><td>ITableDal</td><td>TablesController, ReservationsController</td><td>EfTableDal</td></tr>
-          <tr><td>UserManager</td><td>User CRUD plus DTO projections and e-mail lookup</td><td>IUserDal</td><td>UsersController, ProfileController, AccountController, UserPickerViewComponent</td><td>EfUserDal</td></tr>
+          <tr><td>UserManager</td><td>User CRUD plus DTO projections, e-mail lookup, and the last-admin guard on deactivate/role-change</td><td>IUserDal</td><td>UsersController, ProfileController, AccountController, UserPickerViewComponent</td><td>EfUserDal</td></tr>
           <tr><td>StatusManager</td><td>Read-only status lookup; deliberately not an <code>IGenericService</code> because statuses are seeded and never edited</td><td>IStatusDal</td><td>StatusListViewComponent</td><td>EfStatusDal</td></tr>
           <tr><td>ReservationManager</td><td>Enforces overlap, capacity and time rules, then persists the reservation and participants; status transitions; elapsed-booking completion</td><td>IReservationDal, IReservationParticipantDal, ITableDal, TimeProvider</td><td>ReservationsController, CalendarController, HomeController, ProfileController, AccountController</td><td>EfReservationDal, EfReservationParticipantDal</td></tr>
           <tr><td>AuthManager</td><td>Registration, sign-in, refresh rotation with reuse detection, logout, bulk revocation</td><td>IUserDal, IRefreshTokenDal, IPasswordHasher, ITokenHelper, IOptions&lt;JwtOptions&gt;, TimeProvider</td><td>AccountController, JwtRefreshMiddleware, JwtBearer OnTokenValidated</td><td>EfUserDal, EfRefreshTokenDal</td></tr>
@@ -414,11 +420,14 @@ graph LR
       </p>
       <h3>Privilege-escalation defence</h3>
       <p>
-        <code>UsersController.Edit</code> (<code>:41-59</code>) and <code>ProfileController.Edit</code>
-        (<code>:53-66</code>) both load the stored entity and copy only whitelisted fields onto it.
-        <code>PasswordHash</code>, <code>PasswordSalt</code> and <code>TokenVersion</code> are never assigned from the
-        bound model, so a crafted form cannot overwrite credentials. <code>ProfileController</code> additionally
-        withholds <code>RoleId</code> and <code>IsActive</code>, so a standard user cannot promote themselves.
+        As of the 2026-07-24 remediation (finding 4), the admin and profile write flows bind <strong>request DTOs</strong>,
+        not EF entities. <code>UserEditRequestDto</code> and <code>ProfileEditRequestDto</code> carry no
+        <code>PasswordHash</code>, <code>PasswordSalt</code>, <code>TokenVersion</code> or <code>IsActive</code> field,
+        so those are absent from the model-binding surface entirely — a crafted form cannot reach them even if the
+        controller's copy step were later changed. <code>ProfileEditRequestDto</code> additionally omits
+        <code>Email</code> and <code>RoleId</code>, so a standard user cannot change their address or promote
+        themselves. Verified live: injecting <code>PasswordHash</code>/<code>TokenVersion</code>/<code>IsActive</code>
+        into <code>Users/Edit</code> changed none of them.
       </p>
     </section>
 
@@ -457,9 +466,9 @@ graph LR
           <tr><td>1</td><td>✅ <strong>Resolved.</strong> Uncaught exceptions produced an empty HTTP 500 — <code>UseExceptionHandler()</code> was parameterless (no re-execute path) and outside <code>UseStatusCodePagesWithReExecute</code>, so the exception unwound past the status-code middleware and no body was written. <strong>Fix:</strong> single <code>UseExceptionHandler("/Home/Error")</code> for all environments + <code>GlobalExceptionHandler.StatusCodeFor</code>. Re-verified live: <code>GET /Offices/Edit/99999</code> → <strong>404, 2,474-byte themed body</strong></td><td>fixed in <code>WebUI/Program.cs:30-44</code>, <code>GlobalExceptionHandler.cs:37-53</code></td><td>Resolved</td><td><span class="badge high">High</span></td><td><span class="badge low">Low</span></td></tr>
           <tr><td>2</td><td>✅ <strong>Resolved.</strong> <code>ChangeStatus</code> accepted an unvalidated <code>statusId</code> written straight to the entity, so an arbitrary integer reached the foreign key. <strong>Fix:</strong> <code>ChangeStatusAsync</code> rejects any id outside the seeded status set with <code>NotFoundException</code> before any DAL call. Re-verified live: <code>statusId=999</code> → 404 (row unchanged); <code>statusId=2</code> → 302 (row updated)</td><td>fixed in <code>ReservationManager.cs:132-158</code></td><td>Resolved</td><td><span class="badge medium">Medium</span></td><td><span class="badge low">Low</span></td></tr>
           <tr><td>3</td><td>✅ <strong>Resolved.</strong> Concrete test gaps — <code>TableManager</code>, <code>UserManager</code>, <code>StatusManager</code> and three of four custom-query DALs were untested. <strong>Fix:</strong> 43 tests added (144 → 187, all passing) covering those managers, <code>EfUserDal</code>/<code>EfTableDal</code>/<code>EfRefreshTokenDal</code>/<code>EfReservationParticipantDal</code>, <code>GlobalExceptionHandler</code> mapping, and the <code>ChangeStatus</code> cases</td><td>added <code>{Table,User,Status}ManagerTests</code>, <code>{EfUserDal,EfTableDal,EfRefreshTokenAndParticipantDal}Tests</code>, <code>GlobalExceptionHandlerTests</code></td><td>Resolved</td><td><span class="badge medium">Medium</span></td><td><span class="badge medium">Medium</span></td></tr>
-          <tr><td>4</td><td>Admin CRUD binds EF entities directly (Table, Office, Department, User) while auth and reservation flows use request DTOs. The whitelist copy prevents escalation today, but the mitigation is manual and a future action can forget it</td><td><code>TablesController.cs:36</code>, <code>UsersController.cs:39-61</code> vs <code>ReservationsController.cs:54</code></td><td>Confirmed</td><td><span class="badge medium">Medium</span></td><td><span class="badge medium">Medium</span></td></tr>
+          <tr><td>4</td><td>✅ <strong>Resolved.</strong> Admin CRUD bound EF entities directly (Table, Office, Department, User), leaving password material and <code>IsActive</code> on the model-binding surface. <strong>Fix:</strong> each write flow binds a request DTO with only editable fields (<code>OfficeRequestDto</code>, <code>DepartmentRequestDto</code>, <code>TableRequestDto</code>, <code>UserEditRequestDto</code>, <code>ProfileEditRequestDto</code>); controllers copy the whitelist onto the stored row. Re-verified live: injecting <code>PasswordHash</code>/<code>TokenVersion</code>/<code>IsActive</code> into <code>Users/Edit</code> left all unchanged and the admin could still sign in</td><td>fixed in <code>Entity/DTOs/*RequestDto.cs</code>, <code>{Tables,Offices,Departments,Users,Profile}Controller.cs</code></td><td>Resolved</td><td><span class="badge medium">Medium</span></td><td><span class="badge medium">Medium</span></td></tr>
           <tr><td>5</td><td>No CI pipeline and no application Dockerfile — only the database is containerised, so nothing enforces build/test on push and the app has no reproducible deployment artefact</td><td><code>docker-compose.yml:1-24</code>; no <code>.github/</code>, <code>azure-pipelines.yml</code>, <code>.gitlab-ci.yml</code> or <code>Dockerfile</code> found</td><td>Confirmed</td><td><span class="badge medium">Medium</span></td><td><span class="badge medium">Medium</span></td></tr>
-          <tr><td>6</td><td>An administrator can demote or deactivate the last remaining administrator, locking the installation out of every admin screen — no guard on either path</td><td><code>UsersController.cs:56</code>, <code>:63-71</code></td><td>Confirmed</td><td><span class="badge medium">Medium</span></td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>6</td><td>✅ <strong>Resolved.</strong> An administrator could demote or deactivate the last remaining administrator, locking everyone out of the admin screens. <strong>Fix:</strong> <code>UserManager.DeactivateAsync</code>/<code>UpdateAsync</code> reject a change that would leave zero active admins (<code>ConflictException</code> → <code>Error_LastAdmin</code>), backed by <code>IUserDal.CountActiveAdminsAsync</code>. Re-verified live: deactivating and demoting the sole admin were both rejected with the row unchanged</td><td>fixed in <code>UserManager.cs:39-79</code>, <code>EfUserDal.cs:44-49</code></td><td>Resolved</td><td><span class="badge medium">Medium</span></td><td><span class="badge low">Low</span></td></tr>
           <tr><td>7</td><td><code>Microsoft.Extensions.Localization.Abstractions</code> declared as a <code>PackageVersion</code> but referenced by no project — dead dependency declaration</td><td><code>Directory.Packages.props:17</code></td><td>Confirmed</td><td><span class="badge low">Low</span></td><td><span class="badge low">Low</span></td></tr>
           <tr><td>8</td><td><code>AddViewLocalization()</code> and <code>AddDataAnnotationsLocalization()</code> are dead configuration — views localize through the static <code>Ui.T</code> ResourceManager helper and the codebase has no DataAnnotations validation attributes</td><td><code>Program.cs:17-18</code> vs <code>Resources/Ui.cs:18-21</code></td><td>Confirmed</td><td><span class="badge low">Low</span></td><td><span class="badge low">Low</span></td></tr>
           <tr><td>9</td><td><code>appsettings.json</code> carries a stale comment stating secrets come from User Secrets; the app reads <code>.env</code> and the <code>UserSecretsId</code> has been removed from the project</td><td><code>WebUI/appsettings.json:10</code></td><td>Confirmed</td><td><span class="badge low">Low</span></td><td><span class="badge low">Low</span></td></tr>
@@ -497,26 +506,38 @@ graph LR
           <li><strong>Finding 3 — test coverage.</strong> 43 tests added, suite now <strong>187, all green</strong>:
             manager tests for Table/User/Status, DAL tests for EfUserDal/EfTableDal/EfRefreshTokenDal/EfReservationParticipantDal,
             <code>GlobalExceptionHandler</code> mapping, and the <code>ChangeStatus</code> accept/reject cases.</li>
+          <li><strong>Finding 4 — request DTOs for admin CRUD.</strong> Five write DTOs
+            (<code>OfficeRequestDto</code>, <code>DepartmentRequestDto</code>, <code>TableRequestDto</code>,
+            <code>UserEditRequestDto</code>, <code>ProfileEditRequestDto</code>) carry only editable fields — password
+            material, <code>TokenVersion</code> and <code>IsActive</code> are absent from model binding. Validators
+            retarget the DTOs (<code>ProfileValidator</code> split out); controllers copy the whitelist onto the stored
+            row. Live check: injected <code>PasswordHash</code>/<code>TokenVersion</code>/<code>IsActive</code> were
+            ignored.</li>
+          <li><strong>Finding 6 — last-admin protection.</strong> <code>Role.AdminId</code>/<code>UserId</code>
+            constants; <code>IUserDal.CountActiveAdminsAsync</code>; <code>UserManager.DeactivateAsync</code>/<code>UpdateAsync</code>
+            reject a change leaving zero active admins (<code>ConflictException</code> → <code>Error_LastAdmin</code>,
+            localized tr/en). Live check: deactivating and demoting the sole admin were both rejected.</li>
         </ul>
+        <p>The two passes together bring the suite to <strong>208 tests, all green</strong>.</p>
       </details>
       <details>
-        <summary>Test coverage detail (after remediation — 187 tests)</summary>
+        <summary>Test coverage detail (after remediation — 208 tests)</summary>
         <table>
           <thead><tr><th>Project</th><th>Files</th><th>Tests</th><th>Covers</th></tr></thead>
           <tbody>
-            <tr><td>Business.Tests</td><td>10</td><td>113</td><td>AuthManager (19), ReservationManager (23, incl. ChangeStatus accept/reject), <strong>TableManager (3)</strong>, <strong>UserManager (6)</strong>, <strong>StatusManager (1)</strong>, GenericManager via OfficeManager (7), all 7 validators (29), Pbkdf2PasswordHasher (6), JwtTokenHelper (3), resource resolution in both cultures (4)</td></tr>
-            <tr><td>DataAccess.Tests</td><td>5</td><td>40</td><td>EfReservationDal (24), <strong>EfUserDal (8)</strong>, <strong>EfTableDal (4)</strong>, <strong>EfRefreshTokenDal (2)</strong>, <strong>EfReservationParticipantDal (2)</strong>. Uses <strong>SQLite</strong> (<code>SqliteTestFixture.cs:19-30</code>), not InMemory, so LINQ is genuinely translated</td></tr>
-            <tr><td>WebUI.Tests</td><td>5</td><td>34</td><td>ReservationOwnerHandler (4), ClaimsPrincipalExtensions (8), AuthCookieManager (5), ReservationsController (7), <strong>GlobalExceptionHandler (10)</strong></td></tr>
+            <tr><td>Business.Tests</td><td>11</td><td>127</td><td>AuthManager (19), ReservationManager (23, incl. ChangeStatus accept/reject), TableManager (3), <strong>UserManager (12, incl. last-admin guard)</strong>, StatusManager (1), GenericManager via OfficeManager (7), all validators incl. <strong>ProfileValidator and RoleId checks</strong> (39), Pbkdf2PasswordHasher (6), JwtTokenHelper (3), resource resolution in both cultures (4)</td></tr>
+            <tr><td>DataAccess.Tests</td><td>5</td><td>42</td><td>EfReservationDal (24), EfUserDal (10, incl. <strong>CountActiveAdminsAsync</strong>), EfTableDal (4), EfRefreshTokenDal (2), EfReservationParticipantDal (2). Uses <strong>SQLite</strong> (<code>SqliteTestFixture.cs:19-30</code>), not InMemory, so LINQ is genuinely translated</td></tr>
+            <tr><td>WebUI.Tests</td><td>6</td><td>39</td><td>ReservationOwnerHandler (4), ClaimsPrincipalExtensions (8), AuthCookieManager (5), ReservationsController (7), GlobalExceptionHandler (10), <strong>UsersController (5 — DTO validation, field whitelist, last-admin error)</strong></td></tr>
           </tbody>
         </table>
         <p>
-          Bold entries were added during remediation. <strong>Still not covered</strong> (open items, unchanged in
-          priority): <code>AccountController</code>, <code>UsersController</code>, <code>ProfileController</code>
-          (including its security-relevant field whitelist), <code>TablesController</code>, <code>OfficesController</code>,
-          <code>DepartmentsController</code>, <code>CalendarController</code>, <code>CultureController</code>,
-          <code>HomeController</code>; <code>JwtRefreshMiddleware</code>, <code>DotEnvExtensions</code>,
-          <code>Ui.StatusName</code>/<code>StatusColor</code>. A WebApplicationFactory-based integration test for
-          <code>AccountController</code> and <code>JwtRefreshMiddleware</code> is the natural next step.
+          Bold entries were added in the second remediation pass. <strong>Still not covered</strong> (open items,
+          unchanged in priority): <code>AccountController</code>, <code>ProfileController</code>,
+          <code>TablesController</code>, <code>OfficesController</code>, <code>DepartmentsController</code>,
+          <code>CalendarController</code>, <code>CultureController</code>, <code>HomeController</code>;
+          <code>JwtRefreshMiddleware</code>, <code>DotEnvExtensions</code>, <code>Ui.StatusName</code>/<code>StatusColor</code>.
+          A WebApplicationFactory-based integration test for <code>AccountController</code> and
+          <code>JwtRefreshMiddleware</code> is the natural next step.
         </p>
         <p>
           <code>xUnit1051</code> is suppressed in all three test projects, each with a written justification in the

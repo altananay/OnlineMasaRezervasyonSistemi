@@ -1,6 +1,6 @@
 # OnlineMasaRezervasyonSistemi — Application Audit
 
-**Generated:** 2026-07-23 &nbsp;·&nbsp; **Revised:** 2026-07-24 (top 3 findings remediated — see §Remediation)
+**Generated:** 2026-07-23 &nbsp;·&nbsp; **Revised:** 2026-07-24 (findings 1–4 and 6 remediated — see §Remediation)
 
 ---
 
@@ -64,9 +64,9 @@ Routing is convention-based from the single route in `WebUI/Program.cs:59-61` (`
 | GET | `/Departments/Index` | `DepartmentsController#Index` | Role: Admin | n/a | — | View |
 | GET | `/Departments/Inactive` | `DepartmentsController#Inactive` | Role: Admin | n/a | — | View |
 | GET | `/Departments/Create` | `DepartmentsController#Create` | Role: Admin | n/a | — | View |
-| POST | `/Departments/Create` | `DepartmentsController#Create` | Role: Admin | yes | `Department` | View / RedirectToAction |
+| POST | `/Departments/Create` | `DepartmentsController#Create` | Role: Admin | yes | `DepartmentRequestDto` | View / RedirectToAction |
 | GET | `/Departments/Edit/{id}` | `DepartmentsController#Edit` | Role: Admin | n/a | `id` | View |
-| POST | `/Departments/Edit` | `DepartmentsController#Edit` | Role: Admin | yes | `Department` | View / RedirectToAction |
+| POST | `/Departments/Edit` | `DepartmentsController#Edit` | Role: Admin | yes | `DepartmentRequestDto` | View / RedirectToAction |
 | POST | `/Departments/Delete/{id}` | `DepartmentsController#Delete` | Role: Admin | yes | `id` | RedirectToAction |
 | POST | `/Departments/Restore/{id}` | `DepartmentsController#Restore` | Role: Admin | yes | `id` | RedirectToAction |
 | GET | `/Home/Index` | `HomeController#Index` | Authenticated | n/a | — | View |
@@ -74,14 +74,14 @@ Routing is convention-based from the single route in `WebUI/Program.cs:59-61` (`
 | GET | `/Offices/Index` | `OfficesController#Index` | Role: Admin | n/a | — | View |
 | GET | `/Offices/Inactive` | `OfficesController#Inactive` | Role: Admin | n/a | — | View |
 | GET | `/Offices/Create` | `OfficesController#Create` | Role: Admin | n/a | — | View |
-| POST | `/Offices/Create` | `OfficesController#Create` | Role: Admin | yes | `Office` | View / RedirectToAction |
+| POST | `/Offices/Create` | `OfficesController#Create` | Role: Admin | yes | `OfficeRequestDto` | View / RedirectToAction |
 | GET | `/Offices/Edit/{id}` | `OfficesController#Edit` | Role: Admin | n/a | `id` | View |
-| POST | `/Offices/Edit` | `OfficesController#Edit` | Role: Admin | yes | `Office` | View / RedirectToAction |
+| POST | `/Offices/Edit` | `OfficesController#Edit` | Role: Admin | yes | `OfficeRequestDto` | View / RedirectToAction |
 | POST | `/Offices/Delete/{id}` | `OfficesController#Delete` | Role: Admin | yes | `id` | RedirectToAction |
 | POST | `/Offices/Restore/{id}` | `OfficesController#Restore` | Role: Admin | yes | `id` | RedirectToAction |
 | GET | `/Profile/Index` | `ProfileController#Index` | Authenticated | n/a | — | View |
 | GET | `/Profile/Edit` | `ProfileController#Edit` | Authenticated (self only) | n/a | — | View |
-| POST | `/Profile/Edit` | `ProfileController#Edit` | Authenticated (self only) | yes | `User` | View / RedirectToAction |
+| POST | `/Profile/Edit` | `ProfileController#Edit` | Authenticated (self only) | yes | `ProfileEditRequestDto` | View / RedirectToAction |
 | GET | `/Reservations/Index` | `ReservationsController#Index` | Authenticated | n/a | — | View |
 | GET | `/Reservations/Create` | `ReservationsController#Create` | Authenticated | n/a | `startsAt`, `endsAt` | View |
 | POST | `/Reservations/Create` | `ReservationsController#Create` | Authenticated | yes | `ReservationRequestDto` | View / RedirectToAction |
@@ -91,15 +91,15 @@ Routing is convention-based from the single route in `WebUI/Program.cs:59-61` (`
 | GET | `/Tables/Index` | `TablesController#Index` | Role: Admin | n/a | — | View |
 | GET | `/Tables/Inactive` | `TablesController#Inactive` | Role: Admin | n/a | — | View |
 | GET | `/Tables/Create` | `TablesController#Create` | Role: Admin | n/a | — | View |
-| POST | `/Tables/Create` | `TablesController#Create` | Role: Admin | yes | `Table` | View / RedirectToAction |
+| POST | `/Tables/Create` | `TablesController#Create` | Role: Admin | yes | `TableRequestDto` | View / RedirectToAction |
 | GET | `/Tables/Edit/{id}` | `TablesController#Edit` | Role: Admin | n/a | `id` | View |
-| POST | `/Tables/Edit` | `TablesController#Edit` | Role: Admin | yes | `Table` | View / RedirectToAction |
+| POST | `/Tables/Edit` | `TablesController#Edit` | Role: Admin | yes | `TableRequestDto` | View / RedirectToAction |
 | POST | `/Tables/Delete/{id}` | `TablesController#Delete` | Role: Admin | yes | `id` | RedirectToAction |
 | POST | `/Tables/Restore/{id}` | `TablesController#Restore` | Role: Admin | yes | `id` | RedirectToAction |
 | GET | `/Users/Index` | `UsersController#Index` | Role: Admin | n/a | — | View |
 | GET | `/Users/Inactive` | `UsersController#Inactive` | Role: Admin | n/a | — | View |
 | GET | `/Users/Edit/{id}` | `UsersController#Edit` | Role: Admin | n/a | `id` | View |
-| POST | `/Users/Edit` | `UsersController#Edit` | Role: Admin | yes | `User` | View / RedirectToAction |
+| POST | `/Users/Edit` | `UsersController#Edit` | Role: Admin | yes | `UserEditRequestDto` | View / RedirectToAction |
 | POST | `/Users/Delete/{id}` | `UsersController#Delete` | Role: Admin | yes | `id` | RedirectToAction |
 | POST | `/Users/Restore/{id}` | `UsersController#Restore` | Role: Admin | yes | `id` | RedirectToAction |
 
@@ -119,7 +119,7 @@ Routing is convention-based from the single route in `WebUI/Program.cs:59-61` (`
 | `OfficeManager` | Office CRUD; adds nothing beyond the generic base | `IOfficeDal` | `OfficesController`, `OfficeListViewComponent`, `CalendarController` | `EfOfficeDal` |
 | `DepartmentManager` | Department CRUD; adds nothing beyond the generic base | `IDepartmentDal` | `DepartmentsController`, `DepartmentListViewComponent` | `EfDepartmentDal` |
 | `TableManager` | Table CRUD plus office-scoped lookup and DTO projections | `ITableDal` | `TablesController`, `ReservationsController` | `EfTableDal` |
-| `UserManager` | User CRUD plus DTO projections and e-mail lookup | `IUserDal` | `UsersController`, `ProfileController`, `AccountController`, `UserPickerViewComponent` | `EfUserDal` |
+| `UserManager` | User CRUD plus DTO projections, e-mail lookup, and the last-admin guard on deactivate/role-change | `IUserDal` | `UsersController`, `ProfileController`, `AccountController`, `UserPickerViewComponent` | `EfUserDal` |
 | `StatusManager` | Read-only status lookup; deliberately does not extend `IGenericService` because statuses are seeded and never edited | `IStatusDal` | `StatusListViewComponent` | `EfStatusDal` |
 | `ReservationManager` | Enforces the overlap, capacity and time rules, then persists the reservation and its participants; also status transitions and elapsed-booking completion | `IReservationDal`, `IReservationParticipantDal`, `ITableDal`, `TimeProvider` | `ReservationsController`, `CalendarController`, `HomeController`, `ProfileController`, `AccountController` | `EfReservationDal`, `EfReservationParticipantDal` |
 | `AuthManager` | Registration, sign-in, refresh rotation with reuse detection, logout and bulk revocation | `IUserDal`, `IRefreshTokenDal`, `IPasswordHasher`, `ITokenHelper`, `IOptions<JwtOptions>`, `TimeProvider` | `AccountController`, `JwtRefreshMiddleware`, JwtBearer `OnTokenValidated` | `EfUserDal`, `EfRefreshTokenDal` |
@@ -236,7 +236,7 @@ Three mechanisms, layered:
 
 ### Privilege-escalation defence
 
-`UsersController.Edit` (`:39-61`) and `ProfileController.Edit` (`:49-70`) both load the stored entity and copy only whitelisted fields onto it. `PasswordHash`, `PasswordSalt` and `TokenVersion` are never assigned from the bound model, so a crafted form cannot overwrite credentials. `ProfileController` additionally withholds `RoleId` and `IsActive` from the whitelist, so a standard user cannot promote themselves — the intent is documented at `ProfileController.cs:54-55`.
+As of the 2026-07-24 remediation (finding 4), the admin and profile write flows bind **request DTOs**, not EF entities. `UserEditRequestDto` and `ProfileEditRequestDto` carry no `PasswordHash`, `PasswordSalt`, `TokenVersion` or `IsActive` field, so those are absent from the model-binding surface entirely — a crafted form cannot reach them even if the controller's copy step were later changed. `ProfileEditRequestDto` additionally omits `Email` and `RoleId`, so a standard user cannot change their address or promote themselves. The controllers still load the stored entity and copy only the DTO's fields onto it. Verified live: injecting `PasswordHash`/`TokenVersion`/`IsActive` into `Users/Edit` changed none of them.
 
 ---
 
@@ -270,9 +270,9 @@ Front-end assets are vendored, not packaged: Bootstrap 5.3.8, Bootstrap Icons 1.
 | 1 | ✅ **Resolved.** Uncaught exceptions produced an empty HTTP 500 — `UseExceptionHandler()` was registered parameterless (no re-execute path) outside `UseStatusCodePagesWithReExecute`, so the exception unwound past the status-code middleware and no body was written. **Fix:** single `UseExceptionHandler("/Home/Error")` for all environments + status mapping in `GlobalExceptionHandler.StatusCodeFor`. Re-verified live: `GET /Offices/Edit/99999` → **404, 2,474-byte themed body** | fixed in `WebUI/Program.cs:30-41`, `WebUI/Infrastructure/GlobalExceptionHandler.cs:37-53` | Confirmed | High | Low |
 | 2 | ✅ **Resolved.** `ChangeStatus` accepted an unvalidated `statusId` written straight to the entity, so an arbitrary integer reached the foreign key. **Fix:** `ChangeStatusAsync` now rejects any id outside the seeded status set with `NotFoundException` before any DAL call. Re-verified live: `statusId=999` → 404 with the row unchanged; `statusId=2` → 302 with the row updated | fixed in `Business/Concrete/ReservationManager.cs:132-158` | Confirmed | Medium | Low |
 | 3 | ✅ **Resolved.** Concrete test gaps — `TableManager`, `UserManager`, `StatusManager` and three of four custom-query DALs were untested. **Fix:** 43 tests added (144 → 187, all passing) covering those managers, `EfUserDal`/`EfTableDal`/`EfRefreshTokenDal`/`EfReservationParticipantDal`, `GlobalExceptionHandler` status mapping, and the `ChangeStatus` cases above | added `tests/Business.Tests/Concrete/{Table,User,Status}ManagerTests.cs`, `tests/DataAccess.Tests/{EfUserDal,EfTableDal,EfRefreshTokenAndParticipantDal}Tests.cs`, `tests/WebUI.Tests/Infrastructure/GlobalExceptionHandlerTests.cs` | Confirmed | Medium | Medium |
-| 4 | Admin CRUD binds EF entities directly (`Table`, `Office`, `Department`, `User`) while auth and reservation flows use request DTOs. The whitelist copy in `UsersController`/`ProfileController` prevents escalation today, but the mitigation is manual and a future action can forget it | `WebUI/Controllers/TablesController.cs:36`, `UsersController.cs:39-61`, vs `ReservationsController.cs:54` | Confirmed | Medium | Medium |
+| 4 | ✅ **Resolved.** Admin CRUD bound EF entities directly (`Table`, `Office`, `Department`, `User`), leaving password material and `IsActive` on the model-binding surface. **Fix:** each write flow now binds a request DTO carrying only editable fields (`OfficeRequestDto`, `DepartmentRequestDto`, `TableRequestDto`, `UserEditRequestDto`, `ProfileEditRequestDto`); controllers load the stored row and copy the whitelist onto it. Re-verified live: injecting `PasswordHash`/`PasswordSalt`/`TokenVersion`/`IsActive` into the admin `Users/Edit` POST left all four unchanged and the admin could still sign in | fixed in `Entity/DTOs/*RequestDto.cs`, `WebUI/Controllers/{Tables,Offices,Departments,Users,Profile}Controller.cs` | Confirmed | Medium | Medium |
 | 5 | No CI pipeline and no application `Dockerfile` — only the database is containerised, so nothing enforces build/test on push and the app has no reproducible deployment artefact | `docker-compose.yml:1-24`; no `.github/`, `azure-pipelines.yml`, `.gitlab-ci.yml` or `Dockerfile` found | Confirmed | Medium | Medium |
-| 6 | An administrator can demote or deactivate the last remaining administrator, locking the installation out of every admin screen — no guard exists on either path | `WebUI/Controllers/UsersController.cs:56`, `:63-71` | Confirmed | Medium | Low |
+| 6 | ✅ **Resolved.** An administrator could demote or deactivate the last remaining administrator, locking everyone out of the admin screens. **Fix:** `UserManager.DeactivateAsync`/`UpdateAsync` now reject a change that would leave zero active admins (`ConflictException` → `Error_LastAdmin`), backed by `IUserDal.CountActiveAdminsAsync`. Re-verified live: deactivating and demoting the sole admin were both rejected with the row unchanged | fixed in `Business/Concrete/UserManager.cs:39-79`, `DataAccess/Concrete/EntityFramework/EfUserDal.cs:44-49` | Confirmed | Medium | Low |
 | 7 | `Microsoft.Extensions.Localization.Abstractions` is declared as a `PackageVersion` but referenced by no project — dead dependency declaration | `Directory.Packages.props:17`; no matching `PackageReference` in any `.csproj` | Confirmed | Low | Low |
 | 8 | `AddViewLocalization()` and `AddDataAnnotationsLocalization()` are dead configuration — views localize through the static `Ui.T` ResourceManager helper and the codebase has no DataAnnotations validation attributes | `WebUI/Program.cs:17-18` vs `WebUI/Resources/Ui.cs:18-21` | Confirmed | Low | Low |
 | 9 | `appsettings.json` carries a stale comment stating secrets come from User Secrets; the app reads `.env` and the `UserSecretsId` has been removed from the project | `WebUI/appsettings.json:10` vs `WebUI/Extensions/DotEnvExtensions.cs`, `WebUI/WebUI.csproj` | Confirmed | Low | Low |
@@ -289,6 +289,11 @@ The three priority findings were fixed in a follow-up pass, each with tests and 
 - **Finding 2 — status validation.** `ReservationManager.ChangeStatusAsync` validates `statusId` against `{ Pending, Approved, Cancelled, Completed }` and throws `NotFoundException(nameof(Status), statusId)` before loading or writing, so an invalid id can never reach the foreign key. Live check: `statusId=999` is rejected with 404 and the row is untouched.
 - **Finding 3 — test coverage.** 43 tests added, suite now **187, all green**: `TableManagerTests`, `UserManagerTests`, `StatusManagerTests`; `EfUserDalTests`, `EfTableDalTests`, `EfRefreshTokenDalTests`, `EfReservationParticipantDalTests` (SQLite); `GlobalExceptionHandlerTests`; and the `ChangeStatus` accept/reject cases in `ReservationManagerTests`.
 
+A second remediation pass (2026-07-24) closed findings 4 and 6, bringing the suite to **208 tests, all green**:
+
+- **Finding 4 — request DTOs for admin CRUD.** Five write DTOs were added under `Entity/DTOs` (`OfficeRequestDto`, `DepartmentRequestDto`, `TableRequestDto`, `UserEditRequestDto`, `ProfileEditRequestDto`), each carrying only editable fields — password material, `TokenVersion` and `IsActive` are absent, so they cannot be reached through model binding at all. The five validators now target the DTOs; `ProfileValidator` was split out because the profile form has no email/role fields. Controllers load the stored entity and copy the whitelist onto it. Live check: injecting `PasswordHash`/`TokenVersion`/`IsActive` into `Users/Edit` changed none of them. 14 tests added (validator tests retargeted, `UsersControllerTests` added).
+- **Finding 6 — last-admin protection.** `Role.AdminId`/`UserId` constants added; `IUserDal.CountActiveAdminsAsync` counts active admins; `UserManager.DeactivateAsync`/`UpdateAsync` reject a change that would leave none, throwing `ConflictException` (`Error_LastAdmin`, localized tr/en). `UsersController` surfaces it as a form error / danger banner. Live check: deactivating and demoting the sole admin were both rejected. 8 manager + 2 DAL tests added.
+
 ### Areas assessed as clean
 
 - **No committed secrets.** `appsettings.json` holds only non-sensitive settings; the connection string is derived at runtime from `.env` (gitignored) or environment variables.
@@ -301,15 +306,15 @@ The three priority findings were fixed in a follow-up pass, each with tests and 
 - **Central Package Management** is enforced; no `PackageReference` carries a `Version`.
 - **Dependency freshness** — every component is at or above the baseline; the one known transitive advisory is explicitly pinned out.
 
-### Test coverage detail (after remediation — 187 tests)
+### Test coverage detail (after remediation — 208 tests)
 
 | Project | Files | Tests | Covers |
 |---|---|---|---|
-| `Business.Tests` | 10 | 113 | `AuthManager` (19), `ReservationManager` (23, incl. `ChangeStatus` accept/reject), **`TableManager` (3)**, **`UserManager` (6)**, **`StatusManager` (1)**, `GenericManager` via `OfficeManager` (7), all 7 validators (29), `Pbkdf2PasswordHasher` (6), `JwtTokenHelper` (3), resource resolution in both cultures (4) |
-| `DataAccess.Tests` | 5 | 40 | `EfReservationDal` (24 — overlap boundaries, calendar projection, filters, elapsed completion), **`EfUserDal` (8)**, **`EfTableDal` (4)**, **`EfRefreshTokenDal` (2)**, **`EfReservationParticipantDal` (2)**. Uses **SQLite** (`SqliteTestFixture.cs:19-30`), not the InMemory provider, so LINQ is genuinely translated |
-| `WebUI.Tests` | 5 | 34 | `ReservationOwnerHandler` (4), `ClaimsPrincipalExtensions` (8), `AuthCookieManager` (5), `ReservationsController` (7), **`GlobalExceptionHandler` (10)** |
+| `Business.Tests` | 11 | 127 | `AuthManager` (19), `ReservationManager` (23, incl. `ChangeStatus` accept/reject), `TableManager` (3), **`UserManager` (12, incl. last-admin guard)**, `StatusManager` (1), `GenericManager` via `OfficeManager` (7), all validators incl. **`ProfileValidator` and `RoleId` checks** (39), `Pbkdf2PasswordHasher` (6), `JwtTokenHelper` (3), resource resolution in both cultures (4) |
+| `DataAccess.Tests` | 5 | 42 | `EfReservationDal` (24), `EfUserDal` (10, incl. **`CountActiveAdminsAsync`**), `EfTableDal` (4), `EfRefreshTokenDal` (2), `EfReservationParticipantDal` (2). Uses **SQLite** (`SqliteTestFixture.cs:19-30`), not the InMemory provider, so LINQ is genuinely translated |
+| `WebUI.Tests` | 6 | 39 | `ReservationOwnerHandler` (4), `ClaimsPrincipalExtensions` (8), `AuthCookieManager` (5), `ReservationsController` (7), `GlobalExceptionHandler` (10), **`UsersController` (5 — DTO validation, field whitelist, last-admin error)** |
 
-Bold entries were added during remediation. **Still not covered** (open items, unchanged in priority): `AccountController`, `UsersController`, `ProfileController` (including its security-relevant field whitelist), `TablesController`, `OfficesController`, `DepartmentsController`, `CalendarController`, `CultureController`, `HomeController`; `JwtRefreshMiddleware`, `DotEnvExtensions`, `Ui.StatusName`/`StatusColor`. These are lower-value than the manager/DAL gaps that were closed, but a WebApplicationFactory-based integration test for `AccountController` and `JwtRefreshMiddleware` would be the natural next step.
+Bold entries were added in the second remediation pass. **Still not covered** (open items, unchanged in priority): `AccountController`, `ProfileController`, `TablesController`, `OfficesController`, `DepartmentsController`, `CalendarController`, `CultureController`, `HomeController`; `JwtRefreshMiddleware`, `DotEnvExtensions`, `Ui.StatusName`/`StatusColor`. A WebApplicationFactory-based integration test for `AccountController` and `JwtRefreshMiddleware` would be the natural next step.
 
 `xUnit1051` is suppressed in all three test projects, each with a written justification in the `.csproj` (`Business.Tests.csproj:6-8`, `DataAccess.Tests.csproj:6-8`, `WebUI.Tests.csproj:6-7`). The suppressions are narrow and justified.
 

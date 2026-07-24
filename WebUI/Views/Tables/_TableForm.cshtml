@@ -1,4 +1,4 @@
-@model Table
+@model TableRequestDto
 @{
     // Create and Edit post to their own action but share this markup.
     string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Create";
@@ -9,7 +9,6 @@
         <form asp-action="@action" method="post" novalidate>
             <partial name="_ValidationSummary" />
             <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="IsActive" />
 
             <div class="row g-3">
                 <div class="col-md-6">

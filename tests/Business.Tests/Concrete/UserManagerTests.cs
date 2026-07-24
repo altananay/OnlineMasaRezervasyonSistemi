@@ -20,6 +20,87 @@ namespace Business.Tests.Concrete
             _sut = new UserManager(_userDal);
         }
 
+        // ---------- last-admin protection ----------
+
+        [Fact]
+        public async Task DeactivateAsync_Throws_WhenTargetIsTheLastActiveAdmin()
+        {
+            GivenUser(new User { Id = 1, RoleId = Role.AdminId, IsActive = true, FirstName = "A", LastName = "B" });
+            _userDal.CountActiveAdminsAsync(Arg.Any<CancellationToken>()).Returns(1);
+
+            ConflictException error = await Should.ThrowAsync<ConflictException>(() => _sut.DeactivateAsync(1));
+
+            error.MessageKey.ShouldBe("Error_LastAdmin");
+            await _userDal.DidNotReceive().UpdateAsync(Arg.Any<User>(), Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        public async Task DeactivateAsync_Succeeds_WhenAnotherActiveAdminRemains()
+        {
+            GivenUser(new User { Id = 1, RoleId = Role.AdminId, IsActive = true, FirstName = "A", LastName = "B" });
+            _userDal.CountActiveAdminsAsync(Arg.Any<CancellationToken>()).Returns(2);
+
+            await Should.NotThrowAsync(() => _sut.DeactivateAsync(1));
+
+            await _userDal.Received(1).UpdateAsync(
+                Arg.Is<User>(u => u != null && !u.IsActive), Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        public async Task DeactivateAsync_Succeeds_WhenTargetIsNotAnAdmin()
+        {
+            GivenUser(new User { Id = 1, RoleId = Role.UserId, IsActive = true, FirstName = "A", LastName = "B" });
+
+            await Should.NotThrowAsync(() => _sut.DeactivateAsync(1));
+
+            // A non-admin never triggers the admin count query.
+            await _userDal.DidNotReceive().CountActiveAdminsAsync(Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Throws_WhenDemotingTheLastActiveAdmin()
+        {
+            GivenUser(new User { Id = 1, RoleId = Role.AdminId, IsActive = true, FirstName = "A", LastName = "B" });
+            _userDal.CountActiveAdminsAsync(Arg.Any<CancellationToken>()).Returns(1);
+
+            var demoted = new User { Id = 1, RoleId = Role.UserId, IsActive = true, FirstName = "A", LastName = "B" };
+
+            ConflictException error = await Should.ThrowAsync<ConflictException>(() => _sut.UpdateAsync(demoted));
+
+            error.MessageKey.ShouldBe("Error_LastAdmin");
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Succeeds_WhenTheAdminStaysAnAdmin()
+        {
+            GivenUser(new User { Id = 1, RoleId = Role.AdminId, IsActive = true, FirstName = "A", LastName = "B" });
+
+            var stillAdmin = new User { Id = 1, RoleId = Role.AdminId, IsActive = true, FirstName = "A", LastName = "B" };
+
+            await Should.NotThrowAsync(() => _sut.UpdateAsync(stillAdmin));
+
+            // Keeping the user an active admin short-circuits before any count query.
+            await _userDal.DidNotReceive().CountActiveAdminsAsync(Arg.Any<CancellationToken>());
+            await _userDal.Received(1).UpdateAsync(stillAdmin, Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Succeeds_WhenDemotingAnAdmin_WhileOthersRemain()
+        {
+            GivenUser(new User { Id = 1, RoleId = Role.AdminId, IsActive = true, FirstName = "A", LastName = "B" });
+            _userDal.CountActiveAdminsAsync(Arg.Any<CancellationToken>()).Returns(3);
+
+            var demoted = new User { Id = 1, RoleId = Role.UserId, IsActive = true, FirstName = "A", LastName = "B" };
+
+            await Should.NotThrowAsync(() => _sut.UpdateAsync(demoted));
+        }
+
+        private void GivenUser(User stored)
+        {
+            _userDal.GetAsync(Arg.Any<Expression<Func<User, bool>>>(), Arg.Any<CancellationToken>())
+                .Returns(stored);
+        }
+
         [Fact]
         public async Task GetUserDtosAsync_AsksForActiveRows()
         {
@@ -73,6 +154,7 @@ namespace Business.Tests.Concrete
 
             await _userDal.Received(1).GetAsync(
                 Arg.Is<Expression<Func<User, bool>>>(f =>
+                    f != null &&
                     f.Compile()(new User { Email = "ayse@example.com", FirstName = "x", LastName = "y" }) &&
                     !f.Compile()(new User { Email = "other@example.com", FirstName = "x", LastName = "y" })),
                 Arg.Any<CancellationToken>());

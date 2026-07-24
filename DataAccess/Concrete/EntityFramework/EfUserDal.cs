@@ -41,6 +41,13 @@ namespace DataAccess.Concrete.EntityFramework
                 .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
         }
 
+        public Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken = default)
+        {
+            return Context.Users
+                .AsNoTracking()
+                .CountAsync(u => u.IsActive && u.RoleId == Role.AdminId, cancellationToken);
+        }
+
         private static IQueryable<UserDto> ProjectToDto(IQueryable<User> users)
         {
             return users

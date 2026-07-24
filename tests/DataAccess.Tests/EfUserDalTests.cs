@@ -97,5 +97,24 @@ namespace DataAccess.Tests
             loaded.ShouldNotBeNull();
             loaded.Role.Name.ShouldBe(Role.User);
         }
+
+        [Fact]
+        public async Task CountActiveAdminsAsync_CountsOnlyActiveAdmins()
+        {
+            SeedUser(_departmentId, "admin1@example.com", isActive: true, roleId: Role.AdminId);
+            SeedUser(_departmentId, "admin2@example.com", isActive: true, roleId: Role.AdminId);
+            SeedUser(_departmentId, "inactive-admin@example.com", isActive: false, roleId: Role.AdminId);
+            SeedUser(_departmentId, "regular@example.com", isActive: true, roleId: Role.UserId);
+
+            (await _sut.CountActiveAdminsAsync()).ShouldBe(2);
+        }
+
+        [Fact]
+        public async Task CountActiveAdminsAsync_ReturnsZero_WhenThereAreNoAdmins()
+        {
+            SeedUser(_departmentId, "regular@example.com", isActive: true, roleId: Role.UserId);
+
+            (await _sut.CountActiveAdminsAsync()).ShouldBe(0);
+        }
     }
 }

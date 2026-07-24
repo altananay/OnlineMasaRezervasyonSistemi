@@ -20,11 +20,11 @@ namespace Business.Tests.ValidationRules
         }
 
         [Theory]
-        [InlineData("", nameof(Table.Name))]
-        [InlineData("   ", nameof(Table.Name))]
+        [InlineData("", nameof(TableRequestDto.Name))]
+        [InlineData("   ", nameof(TableRequestDto.Name))]
         public void Rejects_ABlankName(string name, string property)
         {
-            Table table = ValidTable();
+            TableRequestDto table = ValidTable();
             table.Name = name;
 
             ValidationResult result = _sut.Validate(table);
@@ -36,19 +36,19 @@ namespace Business.Tests.ValidationRules
         [Fact]
         public void Rejects_ABlankCode()
         {
-            Table table = ValidTable();
+            TableRequestDto table = ValidTable();
             table.Code = "";
 
-            _sut.Validate(table).Errors.ShouldContain(e => e.PropertyName == nameof(Table.Code));
+            _sut.Validate(table).Errors.ShouldContain(e => e.PropertyName == nameof(TableRequestDto.Code));
         }
 
         [Fact]
         public void Rejects_AMissingOffice()
         {
-            Table table = ValidTable();
+            TableRequestDto table = ValidTable();
             table.OfficeId = 0;
 
-            _sut.Validate(table).Errors.ShouldContain(e => e.PropertyName == nameof(Table.OfficeId));
+            _sut.Validate(table).Errors.ShouldContain(e => e.PropertyName == nameof(TableRequestDto.OfficeId));
         }
 
         [Theory]
@@ -57,10 +57,10 @@ namespace Business.Tests.ValidationRules
         [InlineData(101)]
         public void Rejects_ACapacityOutsideTheAllowedRange(int capacity)
         {
-            Table table = ValidTable();
+            TableRequestDto table = ValidTable();
             table.Capacity = capacity;
 
-            _sut.Validate(table).Errors.ShouldContain(e => e.PropertyName == nameof(Table.Capacity));
+            _sut.Validate(table).Errors.ShouldContain(e => e.PropertyName == nameof(TableRequestDto.Capacity));
         }
 
         [Theory]
@@ -68,13 +68,13 @@ namespace Business.Tests.ValidationRules
         [InlineData(100)]
         public void Accepts_TheCapacityBoundaries(int capacity)
         {
-            Table table = ValidTable();
+            TableRequestDto table = ValidTable();
             table.Capacity = capacity;
 
             _sut.Validate(table).IsValid.ShouldBeTrue();
         }
 
-        private static Table ValidTable() => new()
+        private static TableRequestDto ValidTable() => new()
         {
             Name = "Masa 1",
             Code = "M-01",
@@ -274,25 +274,25 @@ namespace Business.Tests.ValidationRules
         [Fact]
         public void OfficeValidator_RejectsABlankName()
         {
-            new OfficeValidator().Validate(new Office { Name = "" }).IsValid.ShouldBeFalse();
+            new OfficeValidator().Validate(new OfficeRequestDto { Name = "" }).IsValid.ShouldBeFalse();
         }
 
         [Fact]
         public void OfficeValidator_AcceptsAName()
         {
-            new OfficeValidator().Validate(new Office { Name = "Istanbul" }).IsValid.ShouldBeTrue();
+            new OfficeValidator().Validate(new OfficeRequestDto { Name = "Istanbul" }).IsValid.ShouldBeTrue();
         }
 
         [Fact]
         public void DepartmentValidator_RejectsABlankName()
         {
-            new DepartmentValidator().Validate(new Department { Name = "" }).IsValid.ShouldBeFalse();
+            new DepartmentValidator().Validate(new DepartmentRequestDto { Name = "" }).IsValid.ShouldBeFalse();
         }
 
         [Fact]
         public void DepartmentValidator_AcceptsAName()
         {
-            new DepartmentValidator().Validate(new Department { Name = "Yazılım" }).IsValid.ShouldBeTrue();
+            new DepartmentValidator().Validate(new DepartmentRequestDto { Name = "Yazılım" }).IsValid.ShouldBeTrue();
         }
     }
 
@@ -311,27 +311,90 @@ namespace Business.Tests.ValidationRules
         [InlineData("nope")]
         public void Rejects_ABadEmail(string email)
         {
-            User user = ValidUser();
+            UserEditRequestDto user = ValidUser();
             user.Email = email;
 
-            _sut.Validate(user).Errors.ShouldContain(e => e.PropertyName == nameof(User.Email));
+            _sut.Validate(user).Errors.ShouldContain(e => e.PropertyName == nameof(UserEditRequestDto.Email));
         }
 
         [Fact]
         public void Rejects_AMissingDepartment()
         {
-            User user = ValidUser();
+            UserEditRequestDto user = ValidUser();
             user.DepartmentId = 0;
 
-            _sut.Validate(user).Errors.ShouldContain(e => e.PropertyName == nameof(User.DepartmentId));
+            _sut.Validate(user).Errors.ShouldContain(e => e.PropertyName == nameof(UserEditRequestDto.DepartmentId));
         }
 
-        private static User ValidUser() => new()
+        [Theory]
+        [InlineData(0)]
+        [InlineData(3)]
+        [InlineData(99)]
+        public void Rejects_AnUnknownRoleId(int roleId)
+        {
+            UserEditRequestDto user = ValidUser();
+            user.RoleId = roleId;
+
+            _sut.Validate(user).Errors.ShouldContain(e => e.PropertyName == nameof(UserEditRequestDto.RoleId));
+        }
+
+        [Theory]
+        [InlineData(Role.AdminId)]
+        [InlineData(Role.UserId)]
+        public void Accepts_TheSeededRoleIds(int roleId)
+        {
+            UserEditRequestDto user = ValidUser();
+            user.RoleId = roleId;
+
+            _sut.Validate(user).IsValid.ShouldBeTrue();
+        }
+
+        private static UserEditRequestDto ValidUser() => new()
         {
             FirstName = "Ayşe",
             LastName = "Yılmaz",
             Email = "ayse@example.com",
             JobTitle = "Yazılım Mühendisi",
+            DepartmentId = 1,
+            RoleId = Role.UserId
+        };
+    }
+
+    public class ProfileValidatorTests
+    {
+        private readonly ProfileValidator _sut = new();
+
+        [Fact]
+        public void Accepts_ACompleteProfile()
+        {
+            _sut.Validate(ValidProfile()).IsValid.ShouldBeTrue();
+        }
+
+        [Fact]
+        public void Rejects_ABlankFirstName()
+        {
+            ProfileEditRequestDto profile = ValidProfile();
+            profile.FirstName = "";
+
+            _sut.Validate(profile).Errors
+                .ShouldContain(e => e.PropertyName == nameof(ProfileEditRequestDto.FirstName));
+        }
+
+        [Fact]
+        public void Rejects_AMissingDepartment()
+        {
+            ProfileEditRequestDto profile = ValidProfile();
+            profile.DepartmentId = 0;
+
+            _sut.Validate(profile).Errors
+                .ShouldContain(e => e.PropertyName == nameof(ProfileEditRequestDto.DepartmentId));
+        }
+
+        private static ProfileEditRequestDto ValidProfile() => new()
+        {
+            FirstName = "Ayşe",
+            LastName = "Yılmaz",
+            JobTitle = "Mühendis",
             DepartmentId = 1
         };
     }

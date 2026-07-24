@@ -52,6 +52,9 @@
   <data name="User_Department_Required" xml:space="preserve">
     <value>Lütfen bir departman seçin.</value>
   </data>
+  <data name="User_Role_Invalid" xml:space="preserve">
+    <value>Lütfen geçerli bir rol seçin.</value>
+  </data>
   <data name="Password_Required" xml:space="preserve">
     <value>Parola boş olamaz.</value>
   </data>
@@ -93,6 +96,9 @@
   </data>
   <data name="Error_TableInactive" xml:space="preserve">
     <value>Seçilen masa kullanılabilir değil.</value>
+  </data>
+  <data name="Error_LastAdmin" xml:space="preserve">
+    <value>Son aktif yönetici rolünden alınamaz veya pasife alınamaz.</value>
   </data>
   <data name="Error_EmailTaken" xml:space="preserve">
     <value>Bu e-posta adresi zaten kayıtlı.</value>

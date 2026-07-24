@@ -1,10 +1,10 @@
 using Business.Resources;
-using Entity.Concrete;
+using Entity.DTOs;
 using FluentValidation;
 
 namespace Business.ValidationRules
 {
-    public class TableValidator : AbstractValidator<Table>
+    public class TableValidator : AbstractValidator<TableRequestDto>
     {
         public TableValidator()
         {

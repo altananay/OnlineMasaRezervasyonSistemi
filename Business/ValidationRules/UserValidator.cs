@@ -1,11 +1,11 @@
 using Business.Resources;
-using Entity.Concrete;
+using Entity.DTOs;
 using FluentValidation;
 
 namespace Business.ValidationRules
 {
-    /// <summary>Rules for administrator-managed user records (no password involved).</summary>
-    public class UserValidator : AbstractValidator<User>
+    /// <summary>Rules for the administrator user-edit form (no password involved).</summary>
+    public class UserValidator : AbstractValidator<UserEditRequestDto>
     {
         public UserValidator()
         {
@@ -27,6 +27,10 @@ namespace Business.ValidationRules
 
             RuleFor(u => u.DepartmentId)
                 .GreaterThan(0).WithMessage(_ => Messages.Get("User_Department_Required"));
+
+            RuleFor(u => u.RoleId)
+                .Must(id => id == Entity.Concrete.Role.AdminId || id == Entity.Concrete.Role.UserId)
+                .WithMessage(_ => Messages.Get("User_Role_Invalid"));
         }
     }
 }

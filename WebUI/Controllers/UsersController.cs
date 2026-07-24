@@ -1,5 +1,7 @@
 using Business.Abstract;
+using Business.Exceptions;
 using Entity.Concrete;
+using Entity.DTOs;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,9 +12,9 @@ namespace WebUI.Controllers
     public class UsersController : AppController
     {
         private readonly IUserService _userService;
-        private readonly IValidator<User> _validator;
+        private readonly IValidator<UserEditRequestDto> _validator;
 
-        public UsersController(IUserService userService, IValidator<User> validator)
+        public UsersController(IUserService userService, IValidator<UserEditRequestDto> validator)
         {
             _userService = userService;
             _validator = validator;
@@ -31,16 +33,33 @@ namespace WebUI.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
         {
-            return View(await _userService.GetByIdAsync(id, cancellationToken));
+            User user = await _userService.GetByIdAsync(id, cancellationToken);
+
+            return View(new UserEditRequestDto
+            {
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
+                JobTitle = user.JobTitle,
+                DepartmentId = user.DepartmentId,
+                RoleId = user.RoleId
+            });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(User model, CancellationToken cancellationToken)
+        public async Task<IActionResult> Edit(UserEditRequestDto model, CancellationToken cancellationToken)
         {
-            User current = await _userService.GetByIdAsync(model.Id, cancellationToken);
+            if (!await ValidateAsync(_validator, model, cancellationToken))
+            {
+                return View(model);
+            }
 
-            // Password material and token version are never bound from the form.
+            // The request DTO has no password, salt, token-version or IsActive fields, so
+            // those cannot be reached from a crafted form; only the editable ones are copied.
+            User current = await _userService.GetByIdAsync(model.Id, cancellationToken);
             current.FirstName = model.FirstName;
             current.LastName = model.LastName;
             current.Email = model.Email.Trim().ToLowerInvariant();
@@ -49,12 +68,17 @@ namespace WebUI.Controllers
             current.DepartmentId = model.DepartmentId;
             current.RoleId = model.RoleId;
 
-            if (!await ValidateAsync(_validator, current, cancellationToken))
+            try
             {
-                return View(current);
+                await _userService.UpdateAsync(current, cancellationToken);
+            }
+            catch (BusinessException exception)
+            {
+                // e.g. demoting the last active administrator.
+                AddBusinessError(exception);
+                return View(model);
             }
 
-            await _userService.UpdateAsync(current, cancellationToken);
             Notify("Kullanıcı güncellendi.");
 
             return RedirectToAction(nameof(Index));
@@ -64,7 +88,17 @@ namespace WebUI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            await _userService.DeactivateAsync(id, cancellationToken);
+            try
+            {
+                await _userService.DeactivateAsync(id, cancellationToken);
+            }
+            catch (BusinessException exception)
+            {
+                // e.g. deactivating the last active administrator.
+                Notify(Infrastructure.GlobalExceptionHandler.Describe(exception), "danger");
+                return RedirectToAction(nameof(Index));
+            }
+
             Notify("Kullanıcı pasife alındı.");
 
             return RedirectToAction(nameof(Index));

@@ -52,6 +52,9 @@
   <data name="User_Department_Required" xml:space="preserve">
     <value>Please choose a department.</value>
   </data>
+  <data name="User_Role_Invalid" xml:space="preserve">
+    <value>Please choose a valid role.</value>
+  </data>
   <data name="Password_Required" xml:space="preserve">
     <value>Password is required.</value>
   </data>
@@ -93,6 +96,9 @@
   </data>
   <data name="Error_TableInactive" xml:space="preserve">
     <value>The selected table is not available.</value>
+  </data>
+  <data name="Error_LastAdmin" xml:space="preserve">
+    <value>The last active administrator cannot be demoted or deactivated.</value>
   </data>
   <data name="Error_EmailTaken" xml:space="preserve">
     <value>That e-mail address is already registered.</value>

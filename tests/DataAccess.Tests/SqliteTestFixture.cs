@@ -71,7 +71,11 @@ namespace DataAccess.Tests
             return table;
         }
 
-        protected User SeedUser(int departmentId, string email = "ayse@example.com", bool isActive = true)
+        protected User SeedUser(
+            int departmentId,
+            string email = "ayse@example.com",
+            bool isActive = true,
+            int roleId = Role.UserId)
         {
             var user = new User
             {
@@ -80,7 +84,7 @@ namespace DataAccess.Tests
                 Email = email,
                 JobTitle = "Mühendis",
                 DepartmentId = departmentId,
-                RoleId = 2,
+                RoleId = roleId,
                 IsActive = isActive,
                 PasswordHash = new byte[32],
                 PasswordSalt = new byte[16],

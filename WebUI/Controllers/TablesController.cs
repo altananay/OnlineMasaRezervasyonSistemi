@@ -1,5 +1,6 @@
 using Business.Abstract;
 using Entity.Concrete;
+using Entity.DTOs;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,9 +11,9 @@ namespace WebUI.Controllers
     public class TablesController : AppController
     {
         private readonly ITableService _tableService;
-        private readonly IValidator<Table> _validator;
+        private readonly IValidator<TableRequestDto> _validator;
 
-        public TablesController(ITableService tableService, IValidator<Table> validator)
+        public TablesController(ITableService tableService, IValidator<TableRequestDto> validator)
         {
             _tableService = tableService;
             _validator = validator;
@@ -29,18 +30,25 @@ namespace WebUI.Controllers
         }
 
         [HttpGet]
-        public IActionResult Create() => View(new Table { Capacity = 4 });
+        public IActionResult Create() => View(new TableRequestDto { Capacity = 4 });
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Table model, CancellationToken cancellationToken)
+        public async Task<IActionResult> Create(TableRequestDto model, CancellationToken cancellationToken)
         {
             if (!await ValidateAsync(_validator, model, cancellationToken))
             {
                 return View(model);
             }
 
-            await _tableService.AddAsync(model, cancellationToken);
+            await _tableService.AddAsync(new Table
+            {
+                OfficeId = model.OfficeId,
+                Name = model.Name,
+                Code = model.Code,
+                Capacity = model.Capacity,
+                IsActive = true
+            }, cancellationToken);
             Notify("Masa eklendi.");
 
             return RedirectToAction(nameof(Index));
@@ -49,19 +57,36 @@ namespace WebUI.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
         {
-            return View(await _tableService.GetByIdAsync(id, cancellationToken));
+            Table table = await _tableService.GetByIdAsync(id, cancellationToken);
+
+            return View(new TableRequestDto
+            {
+                Id = table.Id,
+                OfficeId = table.OfficeId,
+                Name = table.Name,
+                Code = table.Code,
+                Capacity = table.Capacity
+            });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Table model, CancellationToken cancellationToken)
+        public async Task<IActionResult> Edit(TableRequestDto model, CancellationToken cancellationToken)
         {
             if (!await ValidateAsync(_validator, model, cancellationToken))
             {
                 return View(model);
             }
 
-            await _tableService.UpdateAsync(model, cancellationToken);
+            // Load the stored row and copy only the editable fields, so IsActive and any
+            // other server-owned state survive the round trip.
+            Table table = await _tableService.GetByIdAsync(model.Id, cancellationToken);
+            table.OfficeId = model.OfficeId;
+            table.Name = model.Name;
+            table.Code = model.Code;
+            table.Capacity = model.Capacity;
+
+            await _tableService.UpdateAsync(table, cancellationToken);
             Notify("Masa güncellendi.");
 
             return RedirectToAction(nameof(Index));

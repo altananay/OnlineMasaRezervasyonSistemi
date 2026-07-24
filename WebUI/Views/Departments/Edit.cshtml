@@ -1,4 +1,4 @@
-@model Department
+@model DepartmentRequestDto
 @{
     ViewData["Title"] = T("Common_Edit");
 }
@@ -8,7 +8,6 @@
         <form asp-action="Edit" method="post" novalidate>
             <partial name="_ValidationSummary" />
             <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="IsActive" />
 
             <div class="mb-3">
                 <label asp-for="Name" class="form-label">@T("Department_Name")</label>

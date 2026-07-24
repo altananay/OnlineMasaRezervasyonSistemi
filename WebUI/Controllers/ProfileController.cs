@@ -13,16 +13,16 @@ namespace WebUI.Controllers
     {
         private readonly IUserService _userService;
         private readonly IReservationService _reservationService;
-        private readonly IValidator<User> _userValidator;
+        private readonly IValidator<ProfileEditRequestDto> _profileValidator;
 
         public ProfileController(
             IUserService userService,
             IReservationService reservationService,
-            IValidator<User> userValidator)
+            IValidator<ProfileEditRequestDto> profileValidator)
         {
             _userService = userService;
             _reservationService = reservationService;
-            _userValidator = userValidator;
+            _profileValidator = profileValidator;
         }
 
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -41,27 +41,34 @@ namespace WebUI.Controllers
             // Always the signed-in user's own record — the id is never taken from the URL.
             User user = await _userService.GetByIdAsync(User.GetRequiredUserId(), cancellationToken);
 
-            return View(user);
+            return View(new ProfileEditRequestDto
+            {
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                PhoneNumber = user.PhoneNumber,
+                JobTitle = user.JobTitle,
+                DepartmentId = user.DepartmentId
+            });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(User model, CancellationToken cancellationToken)
+        public async Task<IActionResult> Edit(ProfileEditRequestDto model, CancellationToken cancellationToken)
         {
+            if (!await ValidateAsync(_profileValidator, model, cancellationToken))
+            {
+                return View(model);
+            }
+
             User current = await _userService.GetByIdAsync(User.GetRequiredUserId(), cancellationToken);
 
-            // Only the profile fields are writable; role, activation state and password
-            // material stay as stored so a crafted form cannot escalate privileges.
+            // The DTO carries no email, role, activation or password fields, so a crafted
+            // form cannot change the address, escalate the role or reactivate the account.
             current.FirstName = model.FirstName;
             current.LastName = model.LastName;
             current.PhoneNumber = model.PhoneNumber;
             current.JobTitle = model.JobTitle;
             current.DepartmentId = model.DepartmentId;
-
-            if (!await ValidateAsync(_userValidator, current, cancellationToken))
-            {
-                return View(current);
-            }
 
             await _userService.UpdateAsync(current, cancellationToken);
             Notify("Profil bilgileriniz güncellendi.");

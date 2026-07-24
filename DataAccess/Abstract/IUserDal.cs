@@ -14,5 +14,8 @@ namespace DataAccess.Abstract
         Task<User?> GetWithRoleByEmailAsync(string email, CancellationToken cancellationToken = default);
 
         Task<User?> GetWithRoleByIdAsync(int id, CancellationToken cancellationToken = default);
+
+        /// <summary>Number of active users holding the Admin role — used to block removing the last one.</summary>
+        Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken = default);
     }
 }

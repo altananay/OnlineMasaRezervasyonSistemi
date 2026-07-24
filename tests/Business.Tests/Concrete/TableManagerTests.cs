@@ -51,6 +51,7 @@ namespace Business.Tests.Concrete
             // table in another office and an inactive one in the same office.
             await _tableDal.Received(1).GetAllAsync(
                 Arg.Is<Expression<Func<Table, bool>>>(f =>
+                    f != null &&
                     f.Compile()(new Table { OfficeId = 3, IsActive = true, Name = "x", Code = "y" }) &&
                     !f.Compile()(new Table { OfficeId = 9, IsActive = true, Name = "x", Code = "y" }) &&
                     !f.Compile()(new Table { OfficeId = 3, IsActive = false, Name = "x", Code = "y" })),

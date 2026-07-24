@@ -45,7 +45,7 @@ namespace Business.Concrete
             return Repository.UpdateAsync(entity, cancellationToken);
         }
 
-        public Task DeactivateAsync(int id, CancellationToken cancellationToken = default)
+        public virtual Task DeactivateAsync(int id, CancellationToken cancellationToken = default)
         {
             return SetActiveAsync(id, false, cancellationToken);
         }
