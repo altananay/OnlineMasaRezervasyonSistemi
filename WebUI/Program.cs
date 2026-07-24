@@ -33,11 +33,14 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
-app.UseExceptionHandler();
+// One exception handler for every environment, with a re-execute path. GlobalExceptionHandler
+// runs first (it logs and maps the status code) and returns false, so the request is then
+// re-executed against /Home/Error to render the themed page. Without the path an unhandled
+// exception produced an empty response body.
+app.UseExceptionHandler("/Home/Error");
 app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
 
 app.UseHttpsRedirection();

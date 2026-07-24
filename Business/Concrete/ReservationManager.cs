@@ -129,11 +129,24 @@ namespace Business.Concrete
             return reservation;
         }
 
+        /// <summary>Statuses are seeded and fixed, so an id outside this set is never valid.</summary>
+        private static readonly int[] ValidStatusIds =
+        [
+            Status.Pending, Status.Approved, Status.Cancelled, Status.Completed
+        ];
+
         public async Task ChangeStatusAsync(
             int reservationId,
             int statusId,
             CancellationToken cancellationToken = default)
         {
+            // Guard the foreign key before it reaches the database: an unvalidated id would
+            // otherwise surface as an opaque FK-violation 500 instead of a clear 404.
+            if (!ValidStatusIds.Contains(statusId))
+            {
+                throw new NotFoundException(nameof(Status), statusId);
+            }
+
             Reservation reservation = await GetByIdAsync(reservationId, cancellationToken);
             reservation.StatusId = statusId;
 

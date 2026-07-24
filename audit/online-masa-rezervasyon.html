@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnlineMasaRezervasyonSistemi — Application Audit</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #0d1117; color: #c9d1d9; line-height: 1.6; }
+    nav { position: sticky; top: 0; background: #161b22; border-bottom: 1px solid #30363d; padding: 0.75rem 1.5rem; display: flex; gap: 1.5rem; flex-wrap: wrap; z-index: 100; }
+    nav a { color: #58a6ff; text-decoration: none; font-size: 0.875rem; }
+    nav a:hover { text-decoration: underline; }
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+    h1 { font-size: 1.75rem; border-bottom: 1px solid #30363d; padding-bottom: 0.5rem; }
+    h2 { font-size: 1.25rem; margin-top: 2.5rem; border-left: 3px solid #58a6ff; padding-left: 0.75rem; }
+    h3 { font-size: 1rem; color: #8b949e; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.875rem; }
+    th { background: #161b22; color: #8b949e; text-align: left; padding: 0.5rem 0.75rem; border: 1px solid #30363d; }
+    td { padding: 0.5rem 0.75rem; border: 1px solid #30363d; vertical-align: top; }
+    tr:nth-child(even) { background: #161b22; }
+    th[data-sortable] { cursor: pointer; user-select: none; }
+    th[data-sortable]::after { content: " \2195"; opacity: 0.4; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .high   { background: #3d1c1c; color: #f85149; }
+    .medium { background: #2d2008; color: #e3b341; }
+    .low    { background: #0d2216; color: #3fb950; }
+    .none   { background: #21262d; color: #8b949e; }
+    .authed { background: #12213d; color: #58a6ff; }
+    .admin  { background: #2d1a3d; color: #bc8cff; }
+    .policy { background: #1a2f2f; color: #39c5cf; }
+    pre.mermaid { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 1rem; overflow-x: auto; }
+    details summary { cursor: pointer; font-weight: 600; padding: 0.5rem 0; color: #58a6ff; }
+    details[open] summary { margin-bottom: 0.5rem; }
+    code { background: #161b22; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.85em; }
+    .clean li { margin-bottom: 0.25rem; }
+    :focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <nav aria-label="Report sections">
+    <a href="#summary">Summary</a>
+    <a href="#stack">Tech Stack</a>
+    <a href="#controllers">Controllers</a>
+    <a href="#services">Services</a>
+    <a href="#data">Data Layer</a>
+    <a href="#auth">Auth &amp; Wiring</a>
+    <a href="#dependencies">External Dependencies</a>
+    <a href="#risks">Risk Matrix</a>
+    <a href="#handoff">Handoff Notes</a>
+  </nav>
+
+  <main>
+    <h1>OnlineMasaRezervasyonSistemi — Application Audit</h1>
+    <p><strong>Project:</strong> OnlineMasaRezervasyonSistemi &nbsp;|&nbsp; <strong>Generated:</strong> 2026-07-23</p>
+
+    <section id="summary">
+      <h2>1. Executive Summary</h2>
+      <p>
+        An internal ASP.NET Core MVC desk-booking application on .NET 10, structured as a strict five-layer
+        N-Layer solution (<code>Core ← Entity ← DataAccess ← Business ← WebUI</code>) with three test projects.
+        The architecture is clean and consistently applied: every dependency is constructor-injected, the Business
+        layer is provably free of EF Core and ASP.NET Core types, package versions are centralized, and the schema
+        is Code First with a migration checked in. Authentication is a complete JWT implementation — access plus
+        refresh tokens in HttpOnly/Secure/SameSite=Strict cookies, with rotation, reuse detection and a
+        <code>token_version</code> claim that revokes access tokens before they expire. Overall risk posture is
+        <strong>Low-to-Medium</strong>: no committed secrets, no injection-prone SQL, no missing anti-forgery.
+      </p>
+      <p>
+        Three findings were identified as priorities. <strong>All three have since been fixed, tested and
+        re-verified live</strong> — see the Remediation block and the ✅ rows in the Risk Matrix.
+      </p>
+      <ol>
+        <li>
+          ✅ <strong>Uncaught exceptions returned an empty HTTP 500</strong> — <code>UseExceptionHandler()</code>
+          (parameterless, no re-execute path) was registered outside <code>UseStatusCodePagesWithReExecute</code>, so a
+          thrown exception unwound past the status-code middleware and nothing was written. <strong>Fixed</strong> by
+          collapsing to a single <code>UseExceptionHandler("/Home/Error")</code> in every environment plus status
+          mapping in <code>GlobalExceptionHandler</code>. Re-verified live: <code>GET /Offices/Edit/99999</code> now
+          returns <strong>404 with a 2,474-byte themed body</strong> (was 500, zero bytes, no <code>Content-Type</code>).
+        </li>
+        <li>
+          ✅ <strong><code>ReservationsController.ChangeStatus</code> accepted an unvalidated
+          <code>statusId</code></strong> written straight to the entity, so an arbitrary integer reached the foreign
+          key. <strong>Fixed</strong> in <code>ReservationManager.ChangeStatusAsync</code> — an id outside the seeded
+          status set now throws <code>NotFoundException</code> before any DAL call. Re-verified live:
+          <code>statusId=999</code> → 404, row unchanged; <code>statusId=2</code> → 302, row updated.
+        </li>
+        <li>
+          ✅ <strong>Concrete test gaps</strong> — <code>TableManager</code>, <code>UserManager</code>,
+          <code>StatusManager</code> and three of four custom-query DALs were untested. <strong>Fixed</strong> by adding
+          43 tests (suite grew from 144 to <strong>187, all passing</strong>).
+        </li>
+      </ol>
+    </section>
+
+    <section id="stack">
+      <h2>2. Tech Stack</h2>
+      <table>
+        <thead><tr><th>Component</th><th>Version</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>.NET</td><td>10.0</td><td><code>Directory.Build.props:4</code>; SDK pinned to 10.0.301 with <code>allowPrerelease: false</code> (<code>global.json:3-5</code>). In support.</td></tr>
+          <tr><td>ASP.NET Core MVC</td><td>10.0</td><td><code>Program.cs:16</code> — <code>AddControllersWithViews()</code>. Razor views only; no Web API surface.</td></tr>
+          <tr><td>Entity Framework Core</td><td>10.0.10</td><td><code>Directory.Packages.props:9</code>. Code First; migration present.</td></tr>
+          <tr><td>EF Core SQL Server provider</td><td>10.0.10</td><td><code>Directory.Packages.props:10</code>; referenced by <code>DataAccess</code> only.</td></tr>
+          <tr><td>EF Core Design (tooling)</td><td>10.0.10</td><td><code>PrivateAssets=all</code> (<code>DataAccess.csproj:6-9</code>) — excluded from the runtime graph.</td></tr>
+          <tr><td>FluentValidation</td><td>12.1.1</td><td>Core and <code>DependencyInjectionExtensions</code> on the same version — no drift.</td></tr>
+          <tr><td>JwtBearer / IdentityModel</td><td>10.0.10 / 8.21.0</td><td>JwtBearer in <code>WebUI</code>; IdentityModel in <code>Core</code>, keeping <code>Core</code> framework-agnostic.</td></tr>
+          <tr><td>Test stack</td><td>xUnit v3 3.2.2 · NSubstitute 6.0.0 · Shouldly 4.3.0</td><td><code>Directory.Packages.props:28,30,31</code></td></tr>
+          <tr><td>Database</td><td>SQL Server 2022 (Docker)</td><td><code>docker-compose.yml:3</code>; port 1433, named volume, <code>sqlcmd</code> health check.</td></tr>
+          <tr><td>Front-end assets</td><td>Bootstrap 5.3.8 · Bootstrap Icons 1.13.1 · FullCalendar 6.1.19 · Tom Select 2.4.3</td><td>Vendored under <code>wwwroot/vendor</code>. No CDN, no jQuery, no Node build.</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Central Package Management is enabled with transitive pinning (<code>Directory.Packages.props:4-5</code>).
+        <strong>Verified: no <code>PackageReference</code> in any of the eight <code>.csproj</code> files carries a
+        <code>Version</code> attribute.</strong> <code>SQLitePCLRaw.bundle_e_sqlite3</code> is pinned to 3.0.4
+        (<code>:35</code>) to lift the transitive 2.1.11 carrying advisory GHSA-2m69-gcr7-jv3q, with the rationale
+        recorded in a comment.
+      </p>
+      <h3>Configuration and secrets</h3>
+      <p>
+        <code>appsettings.json</code> contains <strong>no secrets</strong> — only logging levels,
+        <code>AllowedHosts</code>, non-sensitive <code>Jwt</code> metadata and <code>Registration</code> policy.
+        Development settings load from the gitignored <code>.env</code> via
+        <code>WebUI/Extensions/DotEnvExtensions.cs</code>, wired under an <code>IsDevelopment()</code> guard at
+        <code>Program.cs:9-14</code>. The connection string is derived from <code>MSSQL_SA_PASSWORD</code> — the same
+        variable <code>docker-compose.yml:7</code> consumes — so the database password exists in one place. Real
+        environment variables are re-applied after <code>.env</code> (<code>DotEnvExtensions.cs:65</code>) and retain
+        highest precedence. Production reads environment variables alone. <code>.env</code> itself was not read, per
+        the audit constraints; expected keys were taken from <code>.env.example</code>.
+      </p>
+    </section>
+
+    <section id="controllers">
+      <h2>3. Controller/Action Inventory</h2>
+      <h3>Controllers (<code>WebUI/Controllers</code>) — click a header to sort</h3>
+      <table id="actions">
+        <thead><tr><th data-sortable>Verb</th><th data-sortable>Route</th><th data-sortable>Handler</th><th data-sortable>Auth</th><th data-sortable>Anti-forgery</th><th>Bound Model</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td>GET</td><td><code>/Account/Login</code></td><td>AccountController#Login</td><td><span class="badge none">Anonymous</span></td><td>n/a</td><td>returnUrl</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Account/Login</code></td><td>AccountController#Login</td><td><span class="badge none">Anonymous</span></td><td>yes</td><td>LoginDto</td><td>View / Redirect</td></tr>
+          <tr><td>GET</td><td><code>/Account/Register</code></td><td>AccountController#Register</td><td><span class="badge none">Anonymous</span></td><td>n/a</td><td>—</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Account/Register</code></td><td>AccountController#Register</td><td><span class="badge none">Anonymous</span></td><td>yes</td><td>RegisterDto</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Account/Logout</code></td><td>AccountController#Logout</td><td><span class="badge authed">Authenticated</span></td><td>yes</td><td>—</td><td>RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Account/LogoutEverywhere</code></td><td>AccountController#LogoutEverywhere</td><td><span class="badge authed">Authenticated</span></td><td>yes</td><td>—</td><td>RedirectToAction</td></tr>
+          <tr><td>GET</td><td><code>/Account/AccessDenied</code></td><td>AccountController#AccessDenied</td><td><span class="badge none">Anonymous</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Calendar/Index</code></td><td>CalendarController#Index</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Calendar/Events</code></td><td>CalendarController#Events</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>start, end, officeId, onlyMine</td><td>Json</td></tr>
+          <tr><td>POST</td><td><code>/Culture/Set</code></td><td>CultureController#Set</td><td><span class="badge none">Anonymous</span></td><td>yes</td><td>culture, returnUrl</td><td>Redirect / RedirectToAction</td></tr>
+          <tr><td>GET</td><td><code>/Departments/Index</code></td><td>DepartmentsController#Index</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Departments/Inactive</code></td><td>DepartmentsController#Inactive</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Departments/Create</code></td><td>DepartmentsController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>POST</td><td><code>/Departments/Create</code></td><td>DepartmentsController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Department</td><td>View / RedirectToAction</td></tr>
+          <tr><td>GET</td><td><code>/Departments/Edit/{id}</code></td><td>DepartmentsController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>id</td><td>View</td></tr>
+          <tr><td>POST</td><td><code>/Departments/Edit</code></td><td>DepartmentsController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Department</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Departments/Delete/{id}</code></td><td>DepartmentsController#Delete</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Departments/Restore/{id}</code></td><td>DepartmentsController#Restore</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
+          <tr><td>GET</td><td><code>/Home/Index</code></td><td>HomeController#Index</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Home/Error</code></td><td>HomeController#Error</td><td><span class="badge none">Anonymous</span></td><td>n/a</td><td>statusCode</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Offices/Index</code></td><td>OfficesController#Index</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Offices/Inactive</code></td><td>OfficesController#Inactive</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Offices/Create</code></td><td>OfficesController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>POST</td><td><code>/Offices/Create</code></td><td>OfficesController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Office</td><td>View / RedirectToAction</td></tr>
+          <tr><td>GET</td><td><code>/Offices/Edit/{id}</code></td><td>OfficesController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>id</td><td>View</td></tr>
+          <tr><td>POST</td><td><code>/Offices/Edit</code></td><td>OfficesController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Office</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Offices/Delete/{id}</code></td><td>OfficesController#Delete</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Offices/Restore/{id}</code></td><td>OfficesController#Restore</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
+          <tr><td>GET</td><td><code>/Profile/Index</code></td><td>ProfileController#Index</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Profile/Edit</code></td><td>ProfileController#Edit</td><td><span class="badge authed">Authenticated (self)</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>POST</td><td><code>/Profile/Edit</code></td><td>ProfileController#Edit</td><td><span class="badge authed">Authenticated (self)</span></td><td>yes</td><td>User</td><td>View / RedirectToAction</td></tr>
+          <tr><td>GET</td><td><code>/Reservations/Index</code></td><td>ReservationsController#Index</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Reservations/Create</code></td><td>ReservationsController#Create</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>startsAt, endsAt</td><td>View</td></tr>
+          <tr><td>POST</td><td><code>/Reservations/Create</code></td><td>ReservationsController#Create</td><td><span class="badge authed">Authenticated</span></td><td>yes</td><td>ReservationRequestDto</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Reservations/ChangeStatus/{id}</code></td><td>ReservationsController#ChangeStatus</td><td><span class="badge policy">Policy: ReservationOwner</span></td><td>yes</td><td>id, statusId</td><td>RedirectToAction / Forbid</td></tr>
+          <tr><td>POST</td><td><code>/Reservations/Cancel/{id}</code></td><td>ReservationsController#Cancel</td><td><span class="badge policy">Policy: ReservationOwner</span></td><td>yes</td><td>id</td><td>RedirectToAction / Forbid</td></tr>
+          <tr><td>GET</td><td><code>/Reservations/TablesByOffice</code></td><td>ReservationsController#TablesByOffice</td><td><span class="badge authed">Authenticated</span></td><td>n/a</td><td>officeId</td><td>Json</td></tr>
+          <tr><td>GET</td><td><code>/Tables/Index</code></td><td>TablesController#Index</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Tables/Inactive</code></td><td>TablesController#Inactive</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Tables/Create</code></td><td>TablesController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>POST</td><td><code>/Tables/Create</code></td><td>TablesController#Create</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Table</td><td>View / RedirectToAction</td></tr>
+          <tr><td>GET</td><td><code>/Tables/Edit/{id}</code></td><td>TablesController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>id</td><td>View</td></tr>
+          <tr><td>POST</td><td><code>/Tables/Edit</code></td><td>TablesController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>Table</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Tables/Delete/{id}</code></td><td>TablesController#Delete</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Tables/Restore/{id}</code></td><td>TablesController#Restore</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
+          <tr><td>GET</td><td><code>/Users/Index</code></td><td>UsersController#Index</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Users/Inactive</code></td><td>UsersController#Inactive</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>—</td><td>View</td></tr>
+          <tr><td>GET</td><td><code>/Users/Edit/{id}</code></td><td>UsersController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>n/a</td><td>id</td><td>View</td></tr>
+          <tr><td>POST</td><td><code>/Users/Edit</code></td><td>UsersController#Edit</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>User</td><td>View / RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Users/Delete/{id}</code></td><td>UsersController#Delete</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
+          <tr><td>POST</td><td><code>/Users/Restore/{id}</code></td><td>UsersController#Restore</td><td><span class="badge admin">Role: Admin</span></td><td>yes</td><td>id</td><td>RedirectToAction</td></tr>
+        </tbody>
+      </table>
+      <p>
+        <em>Routing is entirely convention-based via the single route in <code>Program.cs:59-61</code>
+        (<code>{controller=Home}/{action=Index}/{id?}</code>) — there is no attribute routing. The Auth column states
+        the effective requirement after resolving class-level and action-level attributes together.
+        <code>AppController</code> is an abstract base with no actions.</em>
+      </p>
+      <p>
+        <strong>ASP0026 check — clean.</strong> <code>AccountController</code> carries no class-level attribute
+        (<code>:12</code>); <code>[AllowAnonymous]</code> is per-action (<code>:38,52,90,102,149</code>) and
+        <code>[Authorize]</code> guards the two logout actions (<code>:126,138</code>). An earlier revision had
+        <code>[AllowAnonymous]</code> on the class, which would have silently defeated those attributes.
+        <code>HomeController</code> is <code>[Authorize]</code> with <code>[AllowAnonymous]</code> on
+        <code>Error</code> — action-level correctly wins, which is required because the status-code middleware
+        re-executes that path anonymously.
+      </p>
+      <p>
+        <strong>Anti-forgery — complete.</strong> All 21 <code>[HttpPost]</code> actions carry
+        <code>[ValidateAntiForgeryToken]</code>. No gaps.
+      </p>
+    </section>
+
+    <section id="services">
+      <h2>4. Service &amp; Layer Catalogue</h2>
+      <table>
+        <thead><tr><th>Manager</th><th>Responsibility</th><th>Dal Interface(s) Injected</th><th>Consumed By</th><th>Ef*Dal Implementation</th></tr></thead>
+        <tbody>
+          <tr><td>GenericManager&lt;TEntity&gt;</td><td>Abstract base: active/inactive listing, id lookup, add, update, soft delete for any <code>ISoftDeletable</code> entity</td><td>IEntityRepository&lt;TEntity&gt;</td><td>— (base class)</td><td>—</td></tr>
+          <tr><td>OfficeManager</td><td>Office CRUD; adds nothing beyond the generic base</td><td>IOfficeDal</td><td>OfficesController, OfficeListViewComponent, CalendarController</td><td>EfOfficeDal</td></tr>
+          <tr><td>DepartmentManager</td><td>Department CRUD; adds nothing beyond the generic base</td><td>IDepartmentDal</td><td>DepartmentsController, DepartmentListViewComponent</td><td>EfDepartmentDal</td></tr>
+          <tr><td>TableManager</td><td>Table CRUD plus office-scoped lookup and DTO projections</td><td>ITableDal</td><td>TablesController, ReservationsController</td><td>EfTableDal</td></tr>
+          <tr><td>UserManager</td><td>User CRUD plus DTO projections and e-mail lookup</td><td>IUserDal</td><td>UsersController, ProfileController, AccountController, UserPickerViewComponent</td><td>EfUserDal</td></tr>
+          <tr><td>StatusManager</td><td>Read-only status lookup; deliberately not an <code>IGenericService</code> because statuses are seeded and never edited</td><td>IStatusDal</td><td>StatusListViewComponent</td><td>EfStatusDal</td></tr>
+          <tr><td>ReservationManager</td><td>Enforces overlap, capacity and time rules, then persists the reservation and participants; status transitions; elapsed-booking completion</td><td>IReservationDal, IReservationParticipantDal, ITableDal, TimeProvider</td><td>ReservationsController, CalendarController, HomeController, ProfileController, AccountController</td><td>EfReservationDal, EfReservationParticipantDal</td></tr>
+          <tr><td>AuthManager</td><td>Registration, sign-in, refresh rotation with reuse detection, logout, bulk revocation</td><td>IUserDal, IRefreshTokenDal, IPasswordHasher, ITokenHelper, IOptions&lt;JwtOptions&gt;, TimeProvider</td><td>AccountController, JwtRefreshMiddleware, JwtBearer OnTokenValidated</td><td>EfUserDal, EfRefreshTokenDal</td></tr>
+        </tbody>
+      </table>
+      <p>
+        <strong>Layer purity verified.</strong> A search for <code>using Microsoft.EntityFrameworkCore</code> and
+        <code>using Microsoft.AspNetCore</code> across the whole <code>Business</code> project returns no matches.
+        <code>Core</code> does not reference <code>Entity</code> — <code>Core/Security/Jwt/ITokenHelper.cs</code>
+        declares a <code>TokenSubject</code> record of primitives precisely so the token helper needs no entity type.
+      </p>
+      <p>
+        <strong>Wiring verified.</strong> A search for <code>new *Manager(</code> / <code>new Ef*Dal(</code> across
+        <code>WebUI</code> and <code>Business</code> returns no matches. All 21 registrations live in
+        <code>ServiceCollectionExtensions.cs</code>: nine DAL pairs (<code>:39-47</code>), seven service pairs
+        (<code>:63-69</code>), three singletons (<code>:59-61</code>), <code>AuthCookieManager</code> and
+        <code>ReservationOwnerHandler</code> (<code>:112-113</code>), plus assembly-scanned validators (<code>:73-74</code>).
+      </p>
+      <h3>Layer Dependency Direction</h3>
+      <pre class="mermaid">
+graph LR
+  Core --> Entity --> DataAccess --> Business --> WebUI
+      </pre>
+      <h3>Request Chain (reservation feature)</h3>
+      <pre class="mermaid">
+graph TD
+  C1["ReservationsController (constructor-injected)"]
+  S1[ReservationManager]
+  P1[IReservationDal]
+  A1[EfReservationDal]
+  D1[ReservationDbContext]
+  E1[Reservation]
+  C1 --> S1
+  S1 --> P1
+  P1 -.implemented by.-> A1
+  A1 --> D1
+  D1 --> E1
+      </pre>
+    </section>
+
+    <section id="data">
+      <h2>5. Data Layer</h2>
+      <p>
+        <em>Schema is Code First. <code>DataAccess/Migrations/20260722231316_InitialCreate.cs</code> is the
+        authoritative record and every constraint below was cross-checked against it rather than inferred from C#
+        properties. <code>ReservationDbContext</code> has no <code>OnConfiguring</code> — provider and connection
+        string arrive through <code>AddDbContext</code>. Mapping is Fluent API only, applied by assembly scan.</em>
+      </p>
+      <details open>
+        <summary>Entities &amp; tables</summary>
+        <table>
+          <thead><tr><th>Entity</th><th>Table</th><th>Key properties</th><th>Constraints / indexes / seed</th></tr></thead>
+          <tbody>
+            <tr><td>Department</td><td>Departments</td><td>Id, Name, IsActive</td><td>Name required, max 150, <strong>unique</strong> (<code>migration:237-241</code>)</td></tr>
+            <tr><td>Office</td><td>Offices</td><td>Id, Name, IsActive</td><td>Name required, max 150, <strong>unique</strong> (<code>migration:243-247</code>)</td></tr>
+            <tr><td>Role</td><td>Roles</td><td>Id, Name</td><td>Unique name (<code>migration:287-290</code>); <strong>seeded</strong> Admin=1, User=2 (<code>RoleConfiguration.cs:18-20</code>)</td></tr>
+            <tr><td>Status</td><td>Statuses</td><td>Id, Name</td><td>Unique name (<code>migration:292-296</code>); <strong>seeded</strong> Pending/Approved/Cancelled/Completed = 1..4, culture-neutral, localized at display time (<code>StatusConfiguration.cs:19-23</code>)</td></tr>
+            <tr><td>Table</td><td>Tables</td><td>Id, OfficeId, Name, Code, Capacity, IsActive</td><td>Code unique (<code>migration:298-300</code>); FK → Offices <strong>Restrict</strong> (<code>migration:86-90</code>)</td></tr>
+            <tr><td>User</td><td>Users</td><td>Id, FirstName, LastName, Email, PhoneNumber?, JobTitle?, DepartmentId, RoleId, IsActive, PasswordHash, PasswordSalt, TokenVersion</td><td>Email unique max 256; hash max 64, salt max 32 (<code>UserConfiguration.cs:13-21</code>); FKs → Departments, Roles both <strong>Restrict</strong>; <code>FullName</code> <strong>excluded from mapping</strong> via <code>Ignore</code> (<code>UserConfiguration.cs:22</code>)</td></tr>
+            <tr><td>Reservation</td><td>Reservations</td><td>Id, UserId, TableId, StartsAt, EndsAt, StatusId, Description?, CreatedAt</td><td>Description max 1000; <strong>composite index (TableId, StartsAt, EndsAt)</strong> (<code>migration:276-279</code>); FKs → Statuses, Tables, Users all <strong>Restrict</strong></td></tr>
+            <tr><td>ReservationParticipant</td><td>ReservationParticipants</td><td>Id, ReservationId, UserId, IsActive</td><td><strong>Unique (ReservationId, UserId)</strong> (<code>migration:260-264</code>); FK → Reservations <strong>Cascade</strong>, FK → Users <strong>Restrict</strong></td></tr>
+            <tr><td>RefreshToken</td><td>RefreshTokens</td><td>Id, UserId, Token, ExpiresAt, CreatedAt, CreatedByIp?, RevokedAt?, ReplacedByToken?</td><td>Token required max 88, <strong>unique</strong> (<code>migration:249-253</code>); FK → Users <strong>Cascade</strong>; <code>IsExpired</code>/<code>IsUsable</code> are <strong>methods, not properties</strong>, so EF never maps them (<code>RefreshToken.cs:20,22</code>)</td></tr>
+          </tbody>
+        </table>
+        <p>
+          <code>Restrict</code> on every lookup FK is deliberate and consistent with the soft-delete model: rows are
+          deactivated, never removed, so a historical reservation always resolves its office, table and user. Only the
+          two genuinely owned relationships cascade — a reservation's participants, and a user's refresh tokens.
+        </p>
+      </details>
+      <details>
+        <summary>Reservation overlap model</summary>
+        <p>
+          <code>StartsAt</code> and <code>EndsAt</code> are <strong>single <code>DateTime</code> values</strong>; date
+          and time are not stored separately. That is what makes the overlap predicate expressible as one comparison,
+          and it lets the calendar endpoint hand FullCalendar an ISO timestamp without reassembly. The intent is
+          documented on the entity (<code>Reservation.cs:13-17</code>).
+        </p>
+        <p>
+          The query (<code>EfReservationDal.cs:86-100</code>) filters by table, excludes cancelled rows, optionally
+          excludes the reservation being edited, and tests
+          <code>r.StartsAt &lt; endsAt &amp;&amp; startsAt &lt; r.EndsAt</code> — <strong>half-open intervals</strong>,
+          so <code>[09:00, 10:00)</code> and <code>[10:00, 11:00)</code> do not overlap. The composite index exists to
+          serve exactly this predicate, and all nine boundary cases are pinned by <code>DataAccess.Tests</code>
+          against real SQL.
+        </p>
+      </details>
+      <details>
+        <summary>Read DTOs (Entity/DTOs) &amp; their source queries</summary>
+        <table>
+          <thead><tr><th>DTO</th><th>Fields</th><th>Produced By</th></tr></thead>
+          <tbody>
+            <tr><td>TableDto</td><td>Id, OfficeId, OfficeName, Name, Code, Capacity, IsActive</td><td><code>EfTableDal.GetTableDtosAsync()</code> (<code>EfTableDal.cs:15-32</code>)</td></tr>
+            <tr><td>UserDto</td><td>Id, FirstName, LastName, Email, PhoneNumber, JobTitle, DepartmentId, DepartmentName, RoleName, computed FullName</td><td><code>EfUserDal.ProjectToDto()</code> (<code>EfUserDal.cs:44-60</code>)</td></tr>
+            <tr><td>ReservationDto</td><td>Id, UserId, UserFullName, TableId, TableName, OfficeName, StartsAt, EndsAt, StatusId, StatusName, Description, CreatedAt, ParticipantCount</td><td><code>EfReservationDal.GetReservationDtosByUserAsync()</code> (<code>EfReservationDal.cs:15-40</code>)</td></tr>
+            <tr><td>CalendarEventDto</td><td>Id, Title, Start, End, OfficeName, TableName, OwnerFullName, StatusName, StatusId, Description, IsOwn</td><td><code>EfReservationDal.GetCalendarEventsAsync()</code> (<code>EfReservationDal.cs:42-84</code>)</td></tr>
+            <tr><td>LoginDto, RegisterDto, AuthTokensDto, ReservationRequestDto</td><td>write-side shapes</td><td>Bound by AccountController / ReservationsController; <code>ReservationRequestDto</code> never carries the owner id — it comes from the principal</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section id="auth">
+      <h2>6. Auth &amp; Wiring Model</h2>
+      <p>
+        <strong>Scheme: JWT access + refresh tokens carried in HttpOnly/Secure/SameSite=Strict cookies, validated by
+        the JwtBearer handler.</strong> A server-rendered MVC app cannot attach an <code>Authorization</code> header
+        to ordinary link navigation, and keeping tokens in JavaScript-reachable storage would expose them to XSS; the
+        cookie is therefore the transport and <code>OnMessageReceived</code> lifts the token out of it.
+      </p>
+      <h3>Sign-in Flow</h3>
+      <pre class="mermaid">
+sequenceDiagram
+  participant Client
+  participant AccountController
+  participant AuthManager
+  participant Pbkdf2PasswordHasher
+  participant JwtTokenHelper
+  participant AuthCookieManager
+  Client->>AccountController: POST /Account/Login
+  AccountController->>AuthManager: LoginAsync(LoginDto)
+  AuthManager->>Pbkdf2PasswordHasher: Verify(password, hash, salt)
+  Pbkdf2PasswordHasher-->>AuthManager: match / no match
+  AuthManager->>JwtTokenHelper: CreateAccessToken(TokenSubject)
+  JwtTokenHelper-->>AuthManager: AccessToken
+  AuthManager-->>AccountController: AuthTokensDto
+  AccountController->>AuthCookieManager: Write(response, tokens)
+  AccountController-->>Client: 302 with HttpOnly cookies
+      </pre>
+      <p>
+        Verification runs even when the user lookup fails, so a missing account and a wrong password take comparable
+        time and cannot be told apart — a deliberate enumeration defence documented at
+        <code>AuthManager.cs:81-83</code>. A single generic <code>AuthenticationFailedException</code> covers every
+        failure path. Passwords use <strong>PBKDF2-HMAC-SHA256, 210,000 iterations, 128-bit salt, 256-bit hash</strong>
+        (<code>Pbkdf2PasswordHasher.cs:11-14</code>) on the BCL with no third-party dependency, compared with
+        <code>CryptographicOperations.FixedTimeEquals</code> (<code>:35</code>).
+      </p>
+      <h3>Request Validation Path</h3>
+      <pre class="mermaid">
+graph LR
+  R[Request] --> M[JwtRefreshMiddleware]
+  M --> A[UseAuthentication]
+  A --> O1["OnMessageReceived: cookie to token"]
+  O1 --> O2["OnTokenValidated: token_version vs database"]
+  O2 --> Z[UseAuthorization]
+      </pre>
+      <p>
+        <code>JwtRefreshMiddleware</code> is registered at <code>Program.cs:54</code>, <strong>before</strong> <code>UseAuthentication()</code> at <code>:56</code> — the ordering is required and is called out in a comment at <code>:53</code>. When the access cookie is absent but a refresh cookie is present it exchanges the pair,
+        writes new cookies and stashes the fresh token in <code>HttpContext.Items</code>
+        (<code>JwtRefreshMiddleware.cs:38-50</code>); <code>ReadAccessToken</code> prefers that in-request value over
+        the cookie the browser has not yet been told about (<code>AuthCookieManager.cs:57-68</code>). A rejected
+        refresh clears the cookies and lets the request continue anonymously (<code>:52-58</code>).
+      </p>
+      <h3>Revocation Model</h3>
+      <p>Three layered mechanisms:</p>
+      <ol>
+        <li><strong>Rotation</strong> — every refresh marks the presented token revoked and records
+          <code>ReplacedByToken</code> (<code>AuthManager.cs:127-128</code>).</li>
+        <li><strong>Reuse detection</strong> — presenting an already-rotated token is treated as theft:
+          <code>RevokeAllAsync</code> is called for that user and the exception thrown
+          (<code>AuthManager.cs:104-110</code>).</li>
+        <li><strong>Token version</strong> — <code>RevokeAllAsync</code> bulk-revokes refresh tokens and increments
+          <code>User.TokenVersion</code> (<code>AuthManager.cs:155-167</code>). The version is written into every
+          access token and re-checked against the database on <em>every request</em> in <code>OnTokenValidated</code>
+          (<code>ServiceCollectionExtensions.cs:143-164</code>), so a revoked session stops working before its
+          15-minute access token would have expired. Missing or unparseable claims fail the token outright
+          (<code>:152</code>).</li>
+      </ol>
+      <h3>Authorization Map</h3>
+      <table>
+        <thead><tr><th>Controller</th><th>Requirement</th><th>Declared At</th></tr></thead>
+        <tbody>
+          <tr><td>TablesController</td><td><span class="badge admin">Role: Admin</span></td><td><code>TablesController.cs:9</code></td></tr>
+          <tr><td>OfficesController</td><td><span class="badge admin">Role: Admin</span></td><td><code>OfficesController.cs:9</code></td></tr>
+          <tr><td>DepartmentsController</td><td><span class="badge admin">Role: Admin</span></td><td><code>DepartmentsController.cs:9</code></td></tr>
+          <tr><td>UsersController</td><td><span class="badge admin">Role: Admin</span></td><td><code>UsersController.cs:9</code></td></tr>
+          <tr><td>HomeController</td><td><span class="badge authed">Authenticated</span> (<code>Error</code> anonymous)</td><td><code>HomeController.cs:11</code>, <code>:29</code></td></tr>
+          <tr><td>CalendarController</td><td><span class="badge authed">Authenticated</span></td><td><code>CalendarController.cs:9</code></td></tr>
+          <tr><td>ReservationsController</td><td><span class="badge authed">Authenticated</span> + <span class="badge policy">ReservationOwner</span> on mutations</td><td><code>ReservationsController.cs:13</code>, <code>:128-138</code></td></tr>
+          <tr><td>ProfileController</td><td><span class="badge authed">Authenticated, self-scoped</span></td><td><code>ProfileController.cs:11</code>, <code>:40</code>, <code>:52</code></td></tr>
+          <tr><td>AccountController</td><td>Per-action</td><td><code>AccountController.cs:38,52,90,102,126,138,149</code></td></tr>
+          <tr><td>CultureController</td><td><span class="badge none">Anonymous</span></td><td><code>CultureController.cs:7</code></td></tr>
+        </tbody>
+      </table>
+      <p>
+        <code>ReservationOwnerHandler</code> (<code>:14-27</code>) succeeds when the principal is Admin or owns the
+        resource. <code>ProfileController</code> never takes an id from the URL — both <code>Edit</code> overloads
+        resolve the user from <code>User.GetRequiredUserId()</code>, removing the IDOR surface rather than guarding it.
+      </p>
+      <h3>Privilege-escalation defence</h3>
+      <p>
+        <code>UsersController.Edit</code> (<code>:41-59</code>) and <code>ProfileController.Edit</code>
+        (<code>:53-66</code>) both load the stored entity and copy only whitelisted fields onto it.
+        <code>PasswordHash</code>, <code>PasswordSalt</code> and <code>TokenVersion</code> are never assigned from the
+        bound model, so a crafted form cannot overwrite credentials. <code>ProfileController</code> additionally
+        withholds <code>RoleId</code> and <code>IsActive</code>, so a standard user cannot promote themselves.
+      </p>
+    </section>
+
+    <section id="dependencies">
+      <h2>7. External Dependencies</h2>
+      <p><em>All versions are declared centrally in <code>Directory.Packages.props</code>. Verified that no
+      <code>PackageReference</code> carries a <code>Version</code> attribute.</em></p>
+      <table>
+        <thead><tr><th>Purpose</th><th>Package</th><th>Version</th><th>Referenced By</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>ORM</td><td>Microsoft.EntityFrameworkCore</td><td>10.0.10</td><td>Core, DataAccess</td><td>Core needs it for <code>EfEntityRepositoryBase</code></td></tr>
+          <tr><td>ORM (provider)</td><td>Microsoft.EntityFrameworkCore.SqlServer</td><td>10.0.10</td><td>DataAccess</td><td>Correctly absent from Core/Entity/Business</td></tr>
+          <tr><td>Migrations tooling</td><td>Microsoft.EntityFrameworkCore.Design</td><td>10.0.10</td><td>DataAccess</td><td><code>PrivateAssets=all</code> — not in the runtime graph</td></tr>
+          <tr><td>Validation</td><td>FluentValidation</td><td>12.1.1</td><td>Business, WebUI</td><td>—</td></tr>
+          <tr><td>Validation DI</td><td>FluentValidation.DependencyInjectionExtensions</td><td>12.1.1</td><td>WebUI</td><td>Version parity with core — no drift</td></tr>
+          <tr><td>Options</td><td>Microsoft.Extensions.Options</td><td>10.0.10</td><td>Core, Business</td><td>Not an ASP.NET Core package; layering respected</td></tr>
+          <tr><td>Auth</td><td>Microsoft.AspNetCore.Authentication.JwtBearer</td><td>10.0.10</td><td>WebUI</td><td>—</td></tr>
+          <tr><td>JWT</td><td>Microsoft.IdentityModel.JsonWebTokens</td><td>8.21.0</td><td>Core</td><td>Standalone package, so Core stays framework-agnostic</td></tr>
+          <tr><td>Localization</td><td>Microsoft.Extensions.Localization.Abstractions</td><td>10.0.10</td><td><strong>nobody</strong></td><td>Declared at <code>Directory.Packages.props:17</code> but referenced by no project — see finding 7</td></tr>
+          <tr><td>Test</td><td>Microsoft.NET.Test.Sdk / xunit.v3 / xunit.runner.visualstudio</td><td>18.8.1 / 3.2.2 / 3.1.5</td><td>all three test projects</td><td>—</td></tr>
+          <tr><td>Mocking / assertions</td><td>NSubstitute / Shouldly</td><td>6.0.0 / 4.3.0</td><td>Business.Tests, WebUI.Tests / all three</td><td>DataAccess.Tests needs no mocking</td></tr>
+          <tr><td>SQLite (tests only)</td><td>Microsoft.EntityFrameworkCore.Sqlite + SQLitePCLRaw.bundle_e_sqlite3</td><td>10.0.10 / 3.0.4</td><td>DataAccess.Tests</td><td>Bundle pinned above the vulnerable transitive 2.1.11 (GHSA-2m69-gcr7-jv3q)</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Front-end assets are vendored, not packaged: Bootstrap 5.3.8, Bootstrap Icons 1.13.1, FullCalendar 6.1.19,
+        Tom Select 2.4.3 under <code>WebUI/wwwroot/vendor</code>. No CDN reference, no jQuery, no Node build step.
+      </p>
+    </section>
+
+    <section id="risks">
+      <h2>8. Risk Matrix</h2>
+      <table>
+        <thead><tr><th>#</th><th>Finding</th><th>Evidence</th><th>Tag</th><th>Impact</th><th>Effort</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>✅ <strong>Resolved.</strong> Uncaught exceptions produced an empty HTTP 500 — <code>UseExceptionHandler()</code> was parameterless (no re-execute path) and outside <code>UseStatusCodePagesWithReExecute</code>, so the exception unwound past the status-code middleware and no body was written. <strong>Fix:</strong> single <code>UseExceptionHandler("/Home/Error")</code> for all environments + <code>GlobalExceptionHandler.StatusCodeFor</code>. Re-verified live: <code>GET /Offices/Edit/99999</code> → <strong>404, 2,474-byte themed body</strong></td><td>fixed in <code>WebUI/Program.cs:30-44</code>, <code>GlobalExceptionHandler.cs:37-53</code></td><td>Resolved</td><td><span class="badge high">High</span></td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>2</td><td>✅ <strong>Resolved.</strong> <code>ChangeStatus</code> accepted an unvalidated <code>statusId</code> written straight to the entity, so an arbitrary integer reached the foreign key. <strong>Fix:</strong> <code>ChangeStatusAsync</code> rejects any id outside the seeded status set with <code>NotFoundException</code> before any DAL call. Re-verified live: <code>statusId=999</code> → 404 (row unchanged); <code>statusId=2</code> → 302 (row updated)</td><td>fixed in <code>ReservationManager.cs:132-158</code></td><td>Resolved</td><td><span class="badge medium">Medium</span></td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>3</td><td>✅ <strong>Resolved.</strong> Concrete test gaps — <code>TableManager</code>, <code>UserManager</code>, <code>StatusManager</code> and three of four custom-query DALs were untested. <strong>Fix:</strong> 43 tests added (144 → 187, all passing) covering those managers, <code>EfUserDal</code>/<code>EfTableDal</code>/<code>EfRefreshTokenDal</code>/<code>EfReservationParticipantDal</code>, <code>GlobalExceptionHandler</code> mapping, and the <code>ChangeStatus</code> cases</td><td>added <code>{Table,User,Status}ManagerTests</code>, <code>{EfUserDal,EfTableDal,EfRefreshTokenAndParticipantDal}Tests</code>, <code>GlobalExceptionHandlerTests</code></td><td>Resolved</td><td><span class="badge medium">Medium</span></td><td><span class="badge medium">Medium</span></td></tr>
+          <tr><td>4</td><td>Admin CRUD binds EF entities directly (Table, Office, Department, User) while auth and reservation flows use request DTOs. The whitelist copy prevents escalation today, but the mitigation is manual and a future action can forget it</td><td><code>TablesController.cs:36</code>, <code>UsersController.cs:39-61</code> vs <code>ReservationsController.cs:54</code></td><td>Confirmed</td><td><span class="badge medium">Medium</span></td><td><span class="badge medium">Medium</span></td></tr>
+          <tr><td>5</td><td>No CI pipeline and no application Dockerfile — only the database is containerised, so nothing enforces build/test on push and the app has no reproducible deployment artefact</td><td><code>docker-compose.yml:1-24</code>; no <code>.github/</code>, <code>azure-pipelines.yml</code>, <code>.gitlab-ci.yml</code> or <code>Dockerfile</code> found</td><td>Confirmed</td><td><span class="badge medium">Medium</span></td><td><span class="badge medium">Medium</span></td></tr>
+          <tr><td>6</td><td>An administrator can demote or deactivate the last remaining administrator, locking the installation out of every admin screen — no guard on either path</td><td><code>UsersController.cs:56</code>, <code>:63-71</code></td><td>Confirmed</td><td><span class="badge medium">Medium</span></td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>7</td><td><code>Microsoft.Extensions.Localization.Abstractions</code> declared as a <code>PackageVersion</code> but referenced by no project — dead dependency declaration</td><td><code>Directory.Packages.props:17</code></td><td>Confirmed</td><td><span class="badge low">Low</span></td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>8</td><td><code>AddViewLocalization()</code> and <code>AddDataAnnotationsLocalization()</code> are dead configuration — views localize through the static <code>Ui.T</code> ResourceManager helper and the codebase has no DataAnnotations validation attributes</td><td><code>Program.cs:17-18</code> vs <code>Resources/Ui.cs:18-21</code></td><td>Confirmed</td><td><span class="badge low">Low</span></td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>9</td><td><code>appsettings.json</code> carries a stale comment stating secrets come from User Secrets; the app reads <code>.env</code> and the <code>UserSecretsId</code> has been removed from the project</td><td><code>WebUI/appsettings.json:10</code></td><td>Confirmed</td><td><span class="badge low">Low</span></td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>10</td><td>Development silently generates a per-run JWT signing key when none is configured. Intentional (zero-setup), but every restart invalidates all sessions and the symptom looks like a defect</td><td><code>ServiceCollectionExtensions.cs:89-101</code></td><td>Confirmed</td><td><span class="badge low">Low</span></td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>11</td><td><code>ReservationsController.Create</code> (GET) uses <code>DateTime.Now</code> directly instead of the injected <code>TimeProvider</code> used everywhere else, leaving default form values untestable</td><td><code>ReservationsController.cs:47-48</code></td><td>Confirmed</td><td><span class="badge low">Low</span></td><td><span class="badge low">Low</span></td></tr>
+          <tr><td>12</td><td>No administrator-facing user creation — <code>UsersController</code> exposes Index/Inactive/Edit/Delete/Restore but no <code>Create</code>, so the only route to an account is self-registration</td><td><code>UsersController.cs:21-79</code> (full action set; no Create)</td><td>Confirmed</td><td><span class="badge low">Low</span></td><td><span class="badge medium">Medium</span></td></tr>
+          <tr><td>13</td><td>Logging is console-only; no structured sink, correlation-id enrichment or log persistence, so production diagnostics rely on captured stdout</td><td><code>Program.cs:16-26</code> (service registration block contains no logging configuration); <code>appsettings.json:2-7</code> sets levels only</td><td>Confirmed</td><td><span class="badge low">Low</span></td><td><span class="badge medium">Medium</span></td></tr>
+        </tbody>
+      </table>
+      <h3>Areas assessed as clean</h3>
+      <ul class="clean">
+        <li><strong>No committed secrets</strong> — <code>appsettings.json</code> holds only non-sensitive settings.</li>
+        <li><strong>Anti-forgery complete</strong> — all 21 <code>[HttpPost]</code> actions protected.</li>
+        <li><strong>Effective authorization correct</strong> — no <code>[AllowAnonymous]</code>/<code>[Authorize]</code> class-vs-action conflict (ASP0026 clean).</li>
+        <li><strong>Cookies</strong> HttpOnly + Secure + SameSite=Strict on write and delete.</li>
+        <li><strong>Production start-up fails fast</strong> on a missing connection string or a short signing key.</li>
+        <li><strong>Layer boundaries hold</strong> — Business references no EF Core or ASP.NET Core type; Core does not reference Entity.</li>
+        <li><strong>No <code>new</code>-based wiring</strong> anywhere in WebUI or Business.</li>
+        <li><strong>Central Package Management enforced</strong> — no <code>Version</code> on any <code>PackageReference</code>.</li>
+        <li><strong>Dependency freshness</strong> — all components at or above baseline; the one transitive advisory is explicitly pinned out.</li>
+      </ul>
+      <details>
+        <summary>Remediation (2026-07-24)</summary>
+        <p>The three priority findings were fixed in a follow-up pass, each with tests and a live re-verification:</p>
+        <ul>
+          <li><strong>Finding 1 — exception handling.</strong> <code>Program.cs</code> now registers a single
+            <code>app.UseExceptionHandler("/Home/Error")</code> in every environment (HSTS moved to the production-only
+            branch, the parameterless call removed). <code>GlobalExceptionHandler.StatusCodeFor</code> maps
+            <code>NotFoundException</code>→404, <code>ConflictException</code>→409,
+            <code>AuthenticationFailedException</code>→401, other <code>BusinessException</code>→400, else→500, then
+            returns false so the request re-executes against the themed page.</li>
+          <li><strong>Finding 2 — status validation.</strong> <code>ReservationManager.ChangeStatusAsync</code>
+            validates <code>statusId</code> against <code>{ Pending, Approved, Cancelled, Completed }</code> and throws
+            <code>NotFoundException</code> before loading or writing.</li>
+          <li><strong>Finding 3 — test coverage.</strong> 43 tests added, suite now <strong>187, all green</strong>:
+            manager tests for Table/User/Status, DAL tests for EfUserDal/EfTableDal/EfRefreshTokenDal/EfReservationParticipantDal,
+            <code>GlobalExceptionHandler</code> mapping, and the <code>ChangeStatus</code> accept/reject cases.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Test coverage detail (after remediation — 187 tests)</summary>
+        <table>
+          <thead><tr><th>Project</th><th>Files</th><th>Tests</th><th>Covers</th></tr></thead>
+          <tbody>
+            <tr><td>Business.Tests</td><td>10</td><td>113</td><td>AuthManager (19), ReservationManager (23, incl. ChangeStatus accept/reject), <strong>TableManager (3)</strong>, <strong>UserManager (6)</strong>, <strong>StatusManager (1)</strong>, GenericManager via OfficeManager (7), all 7 validators (29), Pbkdf2PasswordHasher (6), JwtTokenHelper (3), resource resolution in both cultures (4)</td></tr>
+            <tr><td>DataAccess.Tests</td><td>5</td><td>40</td><td>EfReservationDal (24), <strong>EfUserDal (8)</strong>, <strong>EfTableDal (4)</strong>, <strong>EfRefreshTokenDal (2)</strong>, <strong>EfReservationParticipantDal (2)</strong>. Uses <strong>SQLite</strong> (<code>SqliteTestFixture.cs:19-30</code>), not InMemory, so LINQ is genuinely translated</td></tr>
+            <tr><td>WebUI.Tests</td><td>5</td><td>34</td><td>ReservationOwnerHandler (4), ClaimsPrincipalExtensions (8), AuthCookieManager (5), ReservationsController (7), <strong>GlobalExceptionHandler (10)</strong></td></tr>
+          </tbody>
+        </table>
+        <p>
+          Bold entries were added during remediation. <strong>Still not covered</strong> (open items, unchanged in
+          priority): <code>AccountController</code>, <code>UsersController</code>, <code>ProfileController</code>
+          (including its security-relevant field whitelist), <code>TablesController</code>, <code>OfficesController</code>,
+          <code>DepartmentsController</code>, <code>CalendarController</code>, <code>CultureController</code>,
+          <code>HomeController</code>; <code>JwtRefreshMiddleware</code>, <code>DotEnvExtensions</code>,
+          <code>Ui.StatusName</code>/<code>StatusColor</code>. A WebApplicationFactory-based integration test for
+          <code>AccountController</code> and <code>JwtRefreshMiddleware</code> is the natural next step.
+        </p>
+        <p>
+          <code>xUnit1051</code> is suppressed in all three test projects, each with a written justification in the
+          <code>.csproj</code>. The suppressions are narrow and justified.
+        </p>
+      </details>
+    </section>
+
+    <section id="handoff">
+      <h2>9. Handoff Notes</h2>
+      <p>Out of scope for this audit, flagged for follow-up:</p>
+      <ul>
+        <li><strong>Finding 1 is a live defect, not a style issue.</strong> It was reproduced against a running instance and affects every unhandled exception in both Development and Production. Triage it before the other items.</li>
+        <li><strong>Time-zone semantics</strong> were not assessed. <code>StartsAt</code>/<code>EndsAt</code> store local wall-clock time while <code>CreatedAt</code> and token timestamps are UTC. Coherent for a single-country internal tool, but needs review before multi-region use.</li>
+        <li><strong>Load and index behaviour</strong> were not measured. The composite index matches the overlap predicate, but no query plan was captured.</li>
+        <li><strong>Front-end asset provenance</strong> was not verified beyond file presence — the four vendored libraries carry no integrity manifest, so a refresh cannot be checked against upstream hashes.</li>
+        <li><strong><code>.env</code> was deliberately not read</strong>, per the audit constraints. Expected keys were taken from <code>.env.example</code> only.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>mermaid.initialize({ startOnLoad: true, theme: 'dark' });</script>
+  <script>
+    document.querySelectorAll('#actions th[data-sortable]').forEach((header, column) => {
+      let ascending = true;
+      header.addEventListener('click', () => {
+        const body = header.closest('table').querySelector('tbody');
+        const rows = Array.from(body.rows);
+        rows.sort((a, b) => {
+          const left = a.cells[column].innerText.trim();
+          const right = b.cells[column].innerText.trim();
+          return ascending ? left.localeCompare(right) : right.localeCompare(left);
+        });
+        ascending = !ascending;
+        rows.forEach(row => body.appendChild(row));
+      });
+    });
+  </script>
+</body>
+</html>

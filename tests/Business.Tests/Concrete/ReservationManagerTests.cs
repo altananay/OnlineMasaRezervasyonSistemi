@@ -222,6 +222,41 @@ namespace Business.Tests.Concrete
                 Arg.Any<CancellationToken>());
         }
 
+        [Theory]
+        [InlineData(Status.Pending)]
+        [InlineData(Status.Approved)]
+        [InlineData(Status.Cancelled)]
+        [InlineData(Status.Completed)]
+        public async Task ChangeStatusAsync_Accepts_EverySeededStatus(int statusId)
+        {
+            _reservationDal.GetAsync(Arg.Any<System.Linq.Expressions.Expression<Func<Reservation, bool>>>(),
+                    Arg.Any<CancellationToken>())
+                .Returns(new Reservation { Id = 5, StatusId = Status.Pending });
+
+            await Should.NotThrowAsync(() => _sut.ChangeStatusAsync(5, statusId));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        [InlineData(5)]
+        [InlineData(999)]
+        public async Task ChangeStatusAsync_Rejects_AnUnknownStatusId_BeforeTouchingTheDatabase(int statusId)
+        {
+            NotFoundException error = await Should.ThrowAsync<NotFoundException>(
+                () => _sut.ChangeStatusAsync(5, statusId));
+
+            error.EntityName.ShouldBe(nameof(Status));
+            error.Id.ShouldBe(statusId);
+
+            // The invalid id must be caught before any load or write reaches the DAL,
+            // so it never becomes an opaque foreign-key violation.
+            await _reservationDal.DidNotReceive().GetAsync(
+                Arg.Any<System.Linq.Expressions.Expression<Func<Reservation, bool>>>(), Arg.Any<CancellationToken>());
+            await _reservationDal.DidNotReceive().UpdateAsync(
+                Arg.Any<Reservation>(), Arg.Any<CancellationToken>());
+        }
+
         [Fact]
         public async Task GetByIdAsync_Throws_WhenTheReservationIsMissing()
         {
